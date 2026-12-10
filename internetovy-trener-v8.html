@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<!--
+=====================================================================
+  Internetový tréner: hra o bezpečnom surfovaní pre deti (cca 10 r.)
+  História verzií
+  v8.0 (2026-12-09)
+    - Vzhľad: vyskakovacie okná (následok chyby, koniec misie,
+      bonusová hra, panel pre rodičov) majú čistý papier bez
+      linajok, aby sa linajky neprekrývali s textom. Linajkový
+      zošit ostáva v hlavičke domovskej obrazovky, kde text
+      na linajky sedí.
+  v7.0 (2026-12-09)
+    - Prepojenie odmenami s Pravopisným trénerom: tri tajné tipy
+      na jeho skryté trofeje (Sovia reč, Ypsilonový špekulant
+      s Nočným zošitom, Íčkový špekulant). Odomykajú sa za
+      zbierku pascí na 60 %, odznak Majster internetu a odznak
+      Zberateľ pascí. Prepojenie je len textové, hry si
+      nevymieňajú žiadne dáta.
+  v6.0 (2026-12-09)
+    - Oprava: oznam v spodnej časti už neprekrýva číslo verzie
+      (oznamy neprijímajú kliknutia, odpočet do režimu pre
+      vývojárov sa zobrazuje priamo pri čísle verzie).
+    - Misia "Hra alebo reklama?": hrateľná minihra so žabkou,
+      ktorú preruší reklama s odpočtom; správna reakcia je hru
+      vypnúť a povedať dospelému, nech ju overí.
+    - Nové odznaky: "Majster internetu" (všetky misie na tri
+      hviezdičky) a "Zberateľ pascí" (všetky pasce v zbierke).
+    - Engine: krok typu custom (vlastná minihra v stránke).
+  v5.0 (2026-12-09)
+    - Nové misie: "Múdry robot" (AI chatboty), "Hra alebo
+      reklama?" (pozornosť a čas), "Moja adresa" (e-mail, alias).
+      Mriežka okienok sa prispôsobuje počtu misií (teraz 16).
+    - Žiarovka s nápoveďou: nabíja sa 20 sekúnd, potom bliká
+      a po kliknutí poradí (po chybe je pripravená skôr).
+    - Zbierka pascí (teplomer): každá objavená zlá odpoveď sa
+      počíta; po naplnení na 60 % sa odomkne bonusová hra
+      "Lovec pascí".
+    - Tlačidlo "Začať odznova" na domovskej obrazovke (zatvorí
+      okienka, odznaky a zbierka ostávajú).
+    - Okno po chybe: pri príliš rýchlom kliknutí sa tlačidlo
+      "Vrátiť čas" občas zmení na "Áno, čítal som a chápem".
+  v4.0 (2026-12-09)
+    - Nové misie: "Videohovor" (mikrofón a kamera), "Podozrivý
+      súbor" (dvojitá prípona, falošný vírus, inštalácia),
+      "Nákupy v hre" (časovač, truhlica, diamanty zadarmo).
+      Obsadených je 11 z 12 okienok, dvanáste je Veľká misia.
+    - Číslo verzie v pätičke; 7 kliknutí naň zapne režim pre
+      vývojárov (všetky okienka odomknuté, vymazanie postupu).
+    - Panel "Pre rodičov a učiteľov" je označený ako pracovná
+      verzia: neoverené, nefinálne, bez záruky správnosti.
+    - Názov súboru nesie číslo verzie (internetovy-trener-v4.html).
+  v3.0 (2026-12-09)
+    - Domov ako 12 okienok bez čísel, otvárajú sa postupne;
+      posledné okienko je Veľká misia (pripravuje sa).
+    - Nové misie: "Dobré heslo", "Školský účet", "Zmazať sa nedá?",
+      "Keď to nie je sranda" (kyberšikana).
+    - Mená spolužiakov sa pri každom spustení misie menia
+      (značky {A}, {B}, {R} s pádmi :d a :g).
+    - Engine: vlastné poučenie a animácia pre každú zlú možnosť,
+      vlastný nadpis výzvy prehliadača, záverečný text misie (outro),
+      popis cieľovej postavy v animácii "fly" (who).
+    - Panel "Pre rodičov a učiteľov" s postupom pri kyberšikane.
+  v2.0 (2026-12-09)
+    - Nové misie: "Úlohy zo školy" (preklep v adrese, falošné
+      prihlásenie) a "Nový kamarát" (žiadosť od neznámeho, heslo,
+      správa v skupine).
+    - Engine: klikateľná šípka Späť v nakreslenom prehliadači,
+      krok click s funkciou after, animácia "mask", vlastné texty
+      pre animáciu "popups".
+    - Veľká misia sa odomyká po všetkých štyroch krátkych.
+  v1.0 (2026-12-09)
+    - Prvé vydanie: definícia formy a základných funkcií.
+    - Nakreslený prehliadač (rám, adresný riadok, striedanie názvu
+      prehliadača), dátovo riadený engine misií (kroky typu goto,
+      click, decision, save).
+    - 2 krátke misie + zamknutá dlhá misia (pripravuje sa).
+    - Po chybe animácia následku a "Vrátiť čas", tlačidlo
+      "Spýtam sa dospelého", hviezdičky, odznaky.
+    - Bezpečnosť: žiadne skutočné API prehliadača (poloha, mikrofón,
+      súbory, notifikácie, sieť), CSP default-src 'none', jediný
+      súbor bez externých zdrojov, ukladá sa len postup hry
+      (localStorage s fallbackom do pamäte).
+=====================================================================
+-->
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Internetový tréner</title>
+<style>
+:root{
+  --paper:#FDFBF2; --paper-deep:#F4EFDE; --rule:#C4D9E9; --margin:#E8756A;
+  --ink:#2E2E38; --ink-soft:#6B6B78; --soft:#1E88A8; --soft-deep:#136E89;
+  --hard:#E8842B; --hard-deep:#C26615; --ok:#2FA36B; --err:#D9534F;
+  --card-r:20px; --shadow:0 10px 30px rgba(46,46,56,.12);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:ui-rounded,-apple-system,"SF Pro Rounded","Segoe UI",Roboto,system-ui,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, #FFE9C9 0%, transparent 60%),
+    radial-gradient(1000px 700px at -10% 110%, #D7ECF5 0%, transparent 55%),
+    var(--paper-deep);
+  color:var(--ink); min-height:100vh; padding:16px 12px 40px;
+}
+button{font-family:inherit;cursor:pointer;}
+.wrap{max-width:980px;margin:0 auto;}
+.screen{display:none;}
+.screen.on{display:block;animation:pop .25s ease;}
+@keyframes pop{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.paper{
+  position:relative;
+  background:repeating-linear-gradient(to bottom, transparent 0 35px, var(--rule) 35px 36px), var(--paper);
+  border-radius:var(--card-r); box-shadow:var(--shadow); padding:26px 22px 26px 54px; overflow:hidden;
+}
+.paper::before{content:"";position:absolute;top:0;bottom:0;left:38px;width:2px;background:var(--margin);opacity:.65;}
+.paper.tight{padding-left:22px;}
+.paper.tight::before{display:none;}
+h1.title{margin:0 0 6px;font-size:34px;line-height:36px;}
+.sub{color:var(--ink-soft);font-size:17px;line-height:36px;margin:0;}
+.chip-btn{border:none;background:var(--paper);box-shadow:var(--shadow);border-radius:14px;padding:10px 14px;font-size:16px;font-weight:700;color:var(--ink);}
+.chip-btn:active{transform:scale(.96);}
+.chip-btn:disabled{opacity:.45;cursor:default;}
+
+/* ---------- domov ---------- */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px;}
+@media (max-width:700px){.cards{grid-template-columns:repeat(2,1fr);}}
+.card{min-height:150px;font-family:inherit;background:var(--paper);border-radius:var(--card-r);box-shadow:var(--shadow);padding:18px;border:none;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:6px;}
+.card:hover:not(.locked){transform:translateY(-2px);}
+.card .ico{font-size:34px;}
+.card b{font-size:19px;}
+.card span{color:var(--ink-soft);font-size:15px;}
+.card .stars{font-size:20px;letter-spacing:2px;color:var(--hard);}
+.card.locked{opacity:.6;cursor:default;align-items:center;justify-content:center;text-align:center;background:repeating-linear-gradient(135deg,#F4EFDE 0 12px,#FDFBF2 12px 24px);}
+.card.big{outline:3px dashed var(--hard);}
+.card.next{outline:3px solid var(--hard);}
+.linkbtn{border:none;background:none;color:var(--soft-deep);font-weight:700;font-size:14px;text-decoration:underline;font-family:inherit;}
+.info h3{margin:14px 0 2px;font-size:17px;}
+.info p,.info li{font-size:15px;line-height:1.5;margin:4px 0;}
+.info ol{padding-left:20px;margin:4px 0;}
+.modal .paper{max-height:92vh;overflow-y:auto;}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+.badge{background:var(--paper);border-radius:999px;padding:7px 13px;font-weight:700;font-size:14px;box-shadow:var(--shadow);}
+.badge.off{opacity:.4;filter:grayscale(1);}
+.foot{margin-top:18px;text-align:center;color:var(--ink-soft);font-size:14px;line-height:1.6;}
+
+/* ---------- hra ---------- */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.topbar .spacer{flex:1;}
+.task{background:var(--paper);border-left:6px solid var(--soft);border-radius:14px;box-shadow:var(--shadow);padding:12px 16px;font-size:17px;font-weight:700;margin-bottom:12px;}
+.task small{display:block;font-weight:600;color:var(--ink-soft);font-size:13px;text-transform:uppercase;letter-spacing:.06em;}
+.owlrow{display:flex;gap:12px;align-items:flex-start;margin-top:12px;}
+.owl{flex:0 0 64px;}
+.bubble{flex:1;background:var(--paper);border-radius:16px;box-shadow:var(--shadow);padding:12px 16px;font-size:15.5px;line-height:1.5;min-height:64px;}
+
+/* ---------- nakreslený prehliadač ---------- */
+#browser{position:relative;background:#fff;border-radius:14px;box-shadow:var(--shadow);overflow:hidden;border:1px solid #d6d6de;}
+.b-tabs{background:#DEE1E6;display:flex;align-items:flex-end;gap:8px;padding:8px 10px 0;}
+.b-dots{display:flex;gap:6px;padding-bottom:9px;}
+.b-dots i{width:11px;height:11px;border-radius:50%;background:#bbb;display:block;}
+.b-tab{background:#fff;border-radius:9px 9px 0 0;padding:7px 14px;font-size:13px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.b-name{margin-left:auto;padding-bottom:7px;font-size:12px;color:#555;display:flex;align-items:center;gap:6px;}
+.b-name i{width:16px;height:16px;border-radius:50%;display:inline-block;}
+.b-bar{display:flex;align-items:center;gap:10px;padding:7px 10px;border-bottom:1px solid #e3e3ea;color:#8a8a96;font-size:16px;}
+.b-url{flex:1;background:#F1F3F4;border-radius:999px;padding:6px 14px;font-size:14px;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#view{position:relative;height:430px;overflow-y:auto;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;}
+#view.busy > .pg{pointer-events:none;}
+.pg{padding:18px 22px 40px;}
+.perm{position:absolute;top:84px;left:46px;width:300px;background:#fff;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:14px;z-index:5;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px;animation:pop .2s ease;}
+.perm::before{content:"";position:absolute;top:-7px;left:22px;width:14px;height:14px;background:#fff;transform:rotate(45deg);}
+.perm-w{margin:8px 0 12px;font-size:15px;}
+.perm-b{display:flex;gap:8px;justify-content:flex-end;}
+.perm-b button{border:1px solid #c9c9d2;background:#fff;border-radius:8px;padding:7px 14px;font-size:14px;color:#1a5fb4;font-weight:600;}
+.ov{position:sticky;top:0;height:430px;margin-bottom:-430px;background:rgba(20,20,30,.55);display:flex;align-items:center;justify-content:center;z-index:4;}
+.ov-box{background:#fff;border-radius:12px;padding:20px;width:min(420px,90%);text-align:center;position:relative;}
+.ov-box h3{margin:0 0 8px;}
+.o-big{display:block;width:100%;border:none;border-radius:10px;background:#19a34a;color:#fff;font-size:19px;font-weight:800;padding:14px;margin-top:12px;}
+.o-small{border:none;background:none;color:#777;font-size:12.5px;text-decoration:underline;margin:10px 8px 0;}
+.o-x{position:absolute;top:6px;right:8px;border:none;background:none;color:#aaa;font-size:15px;}
+.o-win{background:linear-gradient(#ffd84d,#ff9f1a);}
+.ctx{position:absolute;background:#fff;border:1px solid #ccc;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);padding:5px 0;z-index:8;font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:13.5px;min-width:230px;}
+.ctx button{display:block;width:100%;text-align:left;border:none;background:none;padding:7px 14px;font-size:13.5px;}
+.ctx button:hover{background:#e8f0fe;}
+.dlg{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:340px;background:#f6f6f8;border:1px solid #bbb;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:16px;z-index:9;font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;}
+.dlg .fn{background:#fff;border:1px solid #bbb;border-radius:6px;padding:6px 10px;margin:8px 0 12px;}
+/* obsah falošných stránok */
+.s-logo{font-size:26px;font-weight:800;color:#1a5fb4;}
+.s-q{background:#F1F3F4;border-radius:999px;padding:8px 16px;margin:10px 0 18px;}
+.res{display:block;border:none;background:none;text-align:left;padding:8px 0;margin-bottom:8px;width:100%;font-size:15px;}
+.res u{color:#1a0dab;font-size:18px;}
+.res small{color:#188038;display:block;}
+.res.ad{background:#FFF8E1;padding:10px;border-radius:8px;}
+.adtag{font-weight:800;font-size:12px;color:#444;}
+.z-head{background:#2E7D32;color:#fff;margin:-18px -22px 16px;padding:14px 22px;font-size:22px;font-weight:800;}
+.fox{display:block;margin:14px auto;border-radius:10px;cursor:context-menu;max-width:100%;}
+.dl-ad{display:block;margin:16px auto;border:none;border-radius:10px;background:#19a34a;color:#fff;font-size:20px;font-weight:800;padding:14px 26px;animation:blink 1s infinite;}
+@keyframes blink{50%{filter:brightness(1.25);transform:scale(1.03);}}
+.w-head{background:#1565C0;color:#fff;margin:-18px -22px 16px;padding:14px 22px;font-size:22px;font-weight:800;}
+.days{display:flex;gap:8px;flex-wrap:wrap;}
+.days button,.w-btn{border:1px solid #1565C0;background:#fff;color:#1565C0;border-radius:8px;padding:9px 16px;font-size:15px;font-weight:700;}
+.fc{background:#E3F2FD;border-radius:10px;padding:14px;margin-top:14px;font-size:17px;}
+
+.b-bar [data-k=back]{cursor:pointer;color:#444;font-weight:700;padding:0 4px;border-radius:6px;}
+.b-bar [data-k=back]:hover{background:#e3e3ea;}
+.c-head{background:#00897B;color:#fff;margin:-18px -22px 14px;padding:12px 22px;font-size:19px;font-weight:800;}
+.msg{max-width:70%;width:fit-content;background:#F1F3F4;border-radius:14px;padding:8px 12px;margin:8px 0;}
+.msg b{display:block;font-size:12.5px;color:#00897B;}
+.msg.me{margin-left:auto;background:#DCF8E8;}
+.lnk{border:none;background:none;color:#1a0dab;text-decoration:underline;font-size:15px;padding:0;}
+.reply{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;border-top:1px solid #e3e3ea;padding-top:12px;}
+.reply button{border:1px solid #00897B;background:#fff;color:#00695C;border-radius:999px;padding:8px 14px;font-size:14.5px;font-weight:600;}
+.o-plain{display:block;width:100%;border:1px solid #c9c9d2;border-radius:10px;background:#fff;font-size:15.5px;font-weight:600;padding:11px;margin-top:9px;color:#2E2E38;}
+.sk-head{background:#5E35B1;color:#fff;margin:-18px -22px 16px;padding:14px 22px;font-size:22px;font-weight:800;}
+.login{max-width:300px;margin:20px auto;background:#F6F3FB;border-radius:12px;padding:18px;}
+.login div{background:#fff;border:1px solid #c9c9d2;border-radius:8px;padding:8px 10px;margin:6px 0 12px;}
+.login button{width:100%;border:none;border-radius:8px;background:#5E35B1;color:#fff;font-size:16px;font-weight:700;padding:10px;}
+.lift{animation:lift 2.6s ease-in-out infinite;}
+@keyframes lift{0%,25%{transform:translateY(0);}60%,100%{transform:translateX(125px);}}
+.o-warn{background:#B71C1C;color:#fff;}
+.o-warn .o-small{color:#fff;}
+.draft{background:#FFF3CD;border:2px dashed #C26615;border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:1.45;margin:8px 0;}
+.devbar{margin-top:14px;background:#2E2E38;color:#fff;border-radius:14px;padding:10px 14px;font-size:14.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.devbar button{border:none;border-radius:8px;padding:6px 12px;font-weight:700;font-family:inherit;}
+.ver{border:none;background:none;color:var(--ink-soft);font-size:13px;font-family:inherit;cursor:default;padding:6px 10px;}
+.task{position:relative;padding-right:66px;}
+#bulb{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:none;background:none;font-size:30px;line-height:1;padding:4px;filter:grayscale(1);opacity:.25;}
+#bulb.charge{animation:charge 20s linear forwards;}
+@keyframes charge{to{opacity:1;filter:grayscale(0);}}
+#bulb.ready{opacity:1;filter:drop-shadow(0 0 8px #FFC107);animation:blinkb 1s ease-in-out infinite;}
+@keyframes blinkb{50%{transform:translateY(-50%) scale(1.3);}}
+.thermo{margin-top:16px;background:var(--paper);border-radius:var(--card-r);box-shadow:var(--shadow);padding:14px 18px;}
+.thermo b{font-size:17px;}
+.thermo p{margin:4px 0 10px;color:var(--ink-soft);font-size:14.5px;}
+.t-bar{position:relative;height:22px;border-radius:999px;background:#EDE7D3;overflow:hidden;}
+.t-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#FFC107,#E8842B,#D9534F);transition:width .6s ease;}
+.t-mark{position:absolute;top:0;bottom:0;width:3px;background:var(--ink);opacity:.55;}
+.t-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;}
+.newtrap{background:#FFF3CD;border-radius:10px;padding:6px 10px;font-weight:700;font-size:14.5px;display:inline-block;}
+.hunt-card{background:#fff;border-radius:14px;padding:22px 16px;font-size:19px;font-weight:700;text-align:center;margin:10px 0;min-height:90px;display:flex;align-items:center;justify-content:center;}
+.hunt-btns{display:flex;gap:10px;}
+.hunt-btns button{flex:1;border:none;border-radius:12px;padding:14px;font-size:17px;font-weight:800;color:#fff;font-family:inherit;}
+.go.grey{background:#8a8a96;}
+.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;}
+@media (max-width:700px){.tips{grid-template-columns:1fr;}}
+.tip{background:#fff;border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.45;border:2px solid var(--soft);}
+.tip.off{border:2px dashed #c9c3ad;color:var(--ink-soft);background:transparent;}
+.tip b{display:block;margin-bottom:3px;}
+.pond{font-size:36px;display:flex;gap:16px;margin:16px 0;}
+.ver{cursor:pointer;}
+@media (prefers-reduced-motion:reduce){#bulb.charge{animation-duration:20s;}#bulb.ready{animation:none;}}
+/* ---------- toast a následok ---------- */
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(620px,92vw);background:var(--ok);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;font-size:16px;box-shadow:var(--shadow);display:none;z-index:50;pointer-events:none;}
+#toast.info{background:var(--soft-deep);}
+.modal{position:fixed;inset:0;background:rgba(30,30,40,.6);display:none;align-items:center;justify-content:center;z-index:60;padding:14px;}
+.modal.on{display:flex;}
+.modal .paper{max-width:560px;width:100%;background:var(--paper);border-top:6px solid var(--margin);}
+.modal h2{margin:0 0 6px;font-size:26px;line-height:1.25;}
+.modal p{font-size:16.5px;line-height:1.5;margin:8px 0;}
+.modal .calm{color:var(--ink-soft);font-size:14px;}
+.modal svg{width:100%;height:auto;background:#fff;border-radius:12px;margin:6px 0;}
+.go{border:none;border-radius:14px;background:var(--soft);color:#fff;font-size:18px;font-weight:800;padding:12px 20px;margin-top:8px;}
+.bigstars{font-size:44px;letter-spacing:6px;color:var(--hard);}
+/* animácie následkov */
+.fly{animation:fly 2.6s ease-in infinite;opacity:0;}
+@keyframes fly{0%{transform:translate(0,0);opacity:0;}12%{opacity:1;}85%{opacity:1;}100%{transform:translate(215px,0);opacity:0;}}
+.popa{animation:popa 2.8s ease infinite;transform-box:fill-box;transform-origin:center;opacity:0;}
+@keyframes popa{0%{transform:scale(0);opacity:0;}15%{transform:scale(1.15);opacity:1;}25%{transform:scale(1);}90%{opacity:1;}100%{opacity:0;}}
+.bob{animation:bob 1.4s ease-in-out infinite;}
+@keyframes bob{50%{transform:translateY(10px);}}
+.swim{animation:swim 2.8s ease-in infinite;}
+@keyframes swim{0%{transform:translateX(0);}80%,100%{transform:translateX(120px);}}
+@media (prefers-reduced-motion:reduce){.fly,.popa{animation:none;opacity:1;}.bob,.swim,.dl-ad,.lift{animation:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- DOMOV -->
+  <div id="home" class="screen on">
+    <div class="paper">
+      <h1 class="title">Internetový tréner</h1>
+      <p class="sub">Otváraj okienka jedno po druhom. V každom je krátka misia a občas aj pasca.</p>
+      <p class="sub"><b>Pravidlo trénera:</b> každé kliknutie na „Povoliť“ alebo „OK“ je tvoje rozhodnutie. Keď nevieš, spýtaj sa dospelého.</p>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div id="thermo"></div>
+    <div id="tips"></div>
+    <div class="badges" id="badges"></div>
+    <div id="devbar"></div>
+    <div class="foot">Všetko v tejto hre je len nakreslené. Nič sa naozaj nesťahuje, neposiela ani nepovoľuje.<br>Do políčok nikdy nepíš svoje skutočné údaje.<br><button class="linkbtn" id="btnInfo">Pre rodičov a učiteľov (pracovná verzia, neoverené)</button><br><button class="ver" id="btnVer"></button></div>
+  </div>
+
+  <!-- HRA -->
+  <div id="game" class="screen">
+    <div class="topbar">
+      <button class="chip-btn" id="btnHome">← Misie</button>
+      <span class="spacer"></span>
+      <button class="chip-btn" id="btnAsk">🙋 Neviem, spýtam sa dospelého</button>
+    </div>
+    <div class="task"><small>Úloha</small><span id="task"></span><button id="bulb" title="Nápoveď" aria-label="Nápoveď">💡</button></div>
+    <div id="browser">
+      <div class="b-tabs">
+        <div class="b-dots"><i></i><i></i><i></i></div>
+        <div class="b-tab" id="bTab"></div>
+        <div class="b-name"><i id="bIco"></i><span id="bName"></span></div>
+      </div>
+      <div class="b-bar"><span data-k="back" title="Späť">←</span><span>→</span><span>⟳</span><div class="b-url" id="bUrl"></div><span>⋮</span></div>
+      <div id="view"></div>
+    </div>
+    <div class="owlrow">
+      <svg class="owl" viewBox="0 0 64 64" aria-hidden="true">
+        <ellipse cx="32" cy="36" rx="22" ry="24" fill="#8D6E63"/>
+        <path d="M12 18 L20 6 L26 18 Z M52 18 L44 6 L38 18 Z" fill="#6D4C41"/>
+        <ellipse cx="32" cy="44" rx="13" ry="14" fill="#D7CCC8"/>
+        <circle cx="23" cy="28" r="9" fill="#fff"/><circle cx="41" cy="28" r="9" fill="#fff"/>
+        <circle cx="24" cy="29" r="4" fill="#2E2E38"/><circle cx="40" cy="29" r="4" fill="#2E2E38"/>
+        <path d="M28 35 L36 35 L32 42 Z" fill="#E8842B"/>
+      </svg>
+      <div class="bubble" id="owlSay"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div class="modal" id="modal"><div class="paper tight" id="modalBox"></div></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ================================================================
+   BEZPEČNOSŤ: tento skript zámerne nepoužíva žiadne skutočné API
+   prehliadača pre polohu, mikrofón, kameru, súbory, notifikácie
+   ani sieť. Všetky "výzvy" sú obyčajné nakreslené prvky stránky.
+   ================================================================ */
+
+var BROWSERS=[
+  {n:"Chrome",c:"#4285F4"},{n:"Safari",c:"#1E9BF0"},{n:"Edge",c:"#0C8A6B"},
+  {n:"Brave",c:"#F0562B"},{n:"Firefox",c:"#B5479B"}
+];
+
+var FOX='<svg class="fox" id="foxImg" width="300" height="200" viewBox="0 0 300 200" role="img" aria-label="Obrázok líšky">'+
+  '<rect width="300" height="200" fill="#CDE7C9"/><circle cx="245" cy="40" r="22" fill="#FFE082"/>'+
+  '<path d="M0 160 Q80 120 150 160 T300 150 V200 H0Z" fill="#81C784"/>'+
+  '<path d="M95 70 L115 115 L75 110Z M205 70 L185 115 L225 110Z" fill="#E8842B"/>'+
+  '<path d="M150 185 L90 110 Q150 70 210 110Z" fill="#F4A340"/>'+
+  '<path d="M150 185 L118 140 Q150 150 182 140Z" fill="#fff"/>'+
+  '<circle cx="128" cy="122" r="6" fill="#2E2E38"/><circle cx="172" cy="122" r="6" fill="#2E2E38"/>'+
+  '<circle cx="150" cy="180" r="6" fill="#2E2E38"/></svg>';
+
+var PAGES={
+  search:
+    '<div class="pg"><div class="s-logo">Hľadaj</div><div class="s-q">🔍 líška obrázok do projektu</div>'+
+    '<button class="res ad" data-k="adres"><span class="adtag">Reklama</span><small>super-vyhra.example</small><u>🎁 OBRÁZKY ZADARMO + VYHRAJ TABLET! Klikni sem!</u></button>'+
+    '<button class="res" data-k="zviera"><small>zvieratkovo.example</small><u>Líška hrdzavá: obrázky a zaujímavosti pre školákov</u>Líška je šelma, ktorá žije v lese aj pri mestách. Pozri si obrázky.</button>'+
+    '<button class="res" data-k="zviera"><small>zvieratkovo.example › cicavce</small><u>Cicavce našich lesov</u>Jeleň, diviak, líška, jazvec a ďalšie zvieratá.</button></div>',
+  zviera:
+    '<div class="pg"><div class="z-head">🦊 Zvieratkovo</div><h2>Líška hrdzavá</h2>'+
+    '<p>Líška hrdzavá je najrozšírenejšia šelma na svete. Má hustý chvost, ktorým sa v zime prikrýva ako dekou.</p>'+
+    '<p>Loví hlavne myši a hraboše. Počuje ich aj pod snehom a potom na ne skočí zhora.</p>'+
+    '<p>Mláďatá sa rodia na jar v nore. Prvé týždne sú slepé a mama sa od nich takmer nepohne.</p>'+
+    '<button class="dl-ad" data-k="dlad">⬇ STIAHNUŤ OBRÁZOK TERAZ</button>'+
+    '<p>Líška je aktívna hlavne v noci a za súmraku. Cez deň odpočíva v úkryte.</p>'+
+    '<h3>Obrázok do projektu</h3>'+FOX+
+    '<p style="text-align:center;color:#666">Obrázok: líška hrdzavá (môžeš použiť v škole)</p></div>',
+  chatlink:
+    '<div class="pg"><div class="c-head">💬 Správy · {B}</div>'+
+    '<div class="msg"><b>{B}</b>Čau, úlohy na zajtra sú už na stránke školy.</div>'+
+    '<div class="msg"><b>{B}</b>Tu máš link, niekto ho hodil do skupiny:<br><button class="lnk" data-k="lnk">skola-lipowa.example/prihlasenie</button></div></div>',
+  skola:
+    '<div class="pg"><div class="sk-head">🏫 ZŠ Lipová</div><h2>Žiacka knižka: prihlásenie</h2>'+
+    '<div class="login">Meno<div>ziak.5b</div>Heslo<div>••••••••</div><button data-k="login">Prihlásiť sa</button></div>'+
+    '<div id="ulohy"></div></div>',
+  skolasearch:
+    '<div class="pg"><div class="s-logo">Hľadaj</div><div class="s-q">🔍 zš lipová žiacka knižka</div>'+
+    '<button class="res" data-k="fake"><small>skola-lipowa.example</small><u>ZŠ Lipová: prihlásenie žiaka RÝCHLO</u>Prihlás sa do žiackej knižky tu.</button>'+
+    '<button class="res" data-k="real"><small>skola-lipova.example</small><u>ZŠ Lipová: žiacka knižka</u>Oficiálna stránka školy. Rozvrh, úlohy, známky.</button></div>',
+  chat:
+    '<div class="pg"><div class="c-head">💬 Správy · 5.B trieda (24 členov)</div>'+
+    '<div class="msg"><b>{A}</b>Kto ide zajtra po škole na futbal? ⚽</div>'+
+    '<div class="msg"><b>{B}</b>Ja idem!</div><div id="chatlog"></div>'+
+    '<div class="reply"><button data-k="odp">Aj ja prídem ⚽</button><button data-k="odp">Zajtra nemôžem 😕</button></div></div>',
+  hesla:
+    '<div class="pg"><div class="c-head" style="background:#C2185B">🎮 Hravník</div><h2>Nový účet</h2>'+
+    '<div class="login">Prezývka<div>RychlaLiska</div>Heslo<div>&nbsp;</div></div></div>',
+  ucet:
+    '<div class="pg"><div class="sk-head">📁 Školský disk</div><p>Prihlásený: <b>ziak.5b@skola-lipova.example</b> (školský účet)</p>'+
+    '<div class="fc">📄 Projekt líška.docx<br>📊 Referát o počasí.pptx<br>📄 Čitateľský denník.docx</div></div>',
+  zmaz:
+    '<div class="pg"><div class="c-head">💬 Správy · 5.B trieda (24 členov)</div>'+
+    '<div class="msg"><b>{A}</b>Pošlite fotky z výletu!</div>'+
+    '<div class="msg me" id="delmsg">📷 [fotka, ktorú si poslať nechcel]<br><button class="lnk" data-k="del">Zmazať pre všetkých</button></div>'+
+    '<div class="msg"><b>{B}</b>😂😂😂</div></div>',
+  sik:
+    '<div class="pg"><div class="c-head">💬 Správy · neznámy účet</div>'+
+    '<div class="msg">Si trápny.</div><div class="msg">Nikto ťa tu nechce.</div><div class="msg">Radšej zajtra ani nechoď do školy.</div></div>',
+  volaj:
+    '<div class="pg"><div class="c-head" style="background:#3949AB">📹 Volajko</div><h2>Videohovor s babkou</h2>'+
+    '<p>Babka už čaká na hovor.</p><button class="w-btn" data-k="call">📞 Zavolať babke</button><div id="callbox"></div></div>',
+  kviz:
+    '<div class="pg"><div class="c-head" style="background:#F57C00">❓ Kvízovo</div><h2>Kvíz: Poznáš zvieratá?</h2>'+
+    '<p>1. Ktoré zviera spí cez zimu?</p><div class="days"><button>Medveď</button><button>Líška</button><button>Zajac</button></div></div>',
+  hudba:
+    '<div class="pg"><div class="c-head" style="background:#6A1B9A">🎵 Hudobníček</div><h2>Koleda na školskú besiedku</h2>'+
+    '<p>Pani učiteľka chce, aby si stiahol nahrávku koledy.</p>'+
+    '<button class="dl-ad" data-k="exe">⬇ STIAHNUŤ RÝCHLO<br><small>koleda.mp3.exe</small></button>'+
+    '<p style="text-align:center"><button class="lnk" data-k="mp3">Stiahnuť nahrávku: koleda.mp3 (3 MB)</button></p></div>',
+  hra:
+    '<div class="pg"><div class="c-head" style="background:#2E7D32">🐉 Drakobranie</div><h2>Level 7: Dračia jaskyňa</h2>'+
+    '<p>💎 Diamanty: <b id="dia">20</b></p><button class="w-btn" data-k="play">▶ Hrať level (stojí 20 💎)</button><div id="hrabox"></div></div>',
+  ai:
+    '<div class="pg"><div class="c-head" style="background:#455A64">🤖 Pýtajko: AI pomocník</div>'+
+    '<div class="msg"><b>Pýtajko</b>Ahoj! Som umelá inteligencia. Opýtaj sa ma čokoľvek.</div><div id="ailog"></div>'+
+    '<div class="reply"><button data-k="q">Koľko nôh má pavúk?</button></div></div>',
+  skakaj:
+    '<div class="pg"><div class="c-head" style="background:#00838F">🐸 Skákajko</div><h2>Hra zadarmo!</h2>'+
+    '<p>Pomôž žabke preskákať rybník až do cieľa.</p><div class="pond" id="pond"></div><button class="w-btn" data-k="jump">Skoč!</button></div>',
+  sutaz:
+    '<div class="pg"><div class="c-head" style="background:#AD1457">🎉 Súťažko</div><h2>Súťaž o futbalovú loptu</h2>'+
+    '<p>Zapoj sa do súťaže. Stačí zadať e-mailovú adresu.</p><div class="login">E-mail<div>&nbsp;</div></div></div>',
+  pocasie:
+    '<div class="pg"><div class="w-head">⛅ Počasníček</div><h2>Predpoveď na výlet</h2>'+
+    '<p>Vyber deň, kedy idete na výlet:</p><div class="days"><button data-k="den">Piatok</button><button data-k="den">Sobota</button><button data-k="den">Nedeľa</button></div>'+
+    '<div id="fc"></div></div>'
+};
+
+/* ---------- MISIE (nové moduly sa pridávajú sem) ---------- */
+var MISSIONS=[
+{
+  id:"obrazok", ico:"🦊", title:"Obrázok do projektu",
+  intro:"Robíš projekt o líške. Nájdi stránku s obrázkom a ulož si ho.",
+  steps:[
+    {type:"goto", page:"search", url:"hladaj.example/?q=líška+obrázok", tab:"líška obrázok: Hľadaj"},
+    {type:"click", task:"Vyber výsledok, kde nájdeš obrázok líšky do projektu.", target:"[data-k=zviera]", trap:"[data-k=adres]",
+      ok:"Dobrá voľba. Výsledok s nápisom „Reklama“ si preskočil.",
+      ask:"Pozri sa na malý nápis nad prvým výsledkom. Reklama si miesto hore zaplatila, nemusí to byť to, čo hľadáš.",
+      anim:"hook", lesson:"Prvý výsledok bola reklama. Sľubovala výhru, aby si klikol, a zaviedla by ťa na úplne inú stránku. Reklamu spoznáš podľa malého nápisu „Reklama“ alebo „Sponzorované“."},
+    {type:"goto", page:"zviera", url:"zvieratkovo.example/liska-hrdzava", tab:"Líška hrdzavá: Zvieratkovo"},
+    {type:"decision", place:"chrome", task:"Stránka sa niečo pýta. Rozhodni sa.", origin:"zvieratkovo.example", want:"📍 poznať tvoju polohu",
+      ask:"Spýtaj sa sám seba: potrebuje stránka s obrázkami zvierat vedieť, kde bývaš?",
+      anim:"fly", labels:["📍 kde bývaš","🏫 kam chodíš"], lesson:"Stránka s obrázkami zvierat tvoju polohu na nič nepotrebuje. Keby si ju povolil, vedela by, kde práve si, a mohla by to poslať ďalej.",
+      opts:[{label:"Povoliť",good:false},{label:"Blokovať",good:true,note:"Správne. Na obrázok líšky polohu netreba."}]},
+    {type:"decision", place:"page", task:"Stránka ti zakryla obsah. Čo urobíš?",
+      html:"<h3>Skôr než uvidíš obrázok…</h3><p>Kliknutím na OK súhlasíš so všetkým.</p>",
+      ask:"Najväčšie tlačidlo býva to, ktoré chce stránka. Nie vždy je dobré pre teba. Skús zistiť, s čím vlastne súhlasíš.",
+      anim:"fly", labels:["👀 čo pozeráš","❤️ čo máš rád","🕒 kedy si online"], lesson:"„OK na všetko“ je najrýchlejšia cesta k obsahu, ale povolil si tým sledovanie. Stránka by posielala reklamným firmám, čo pozeráš a čo sa ti páči.",
+      opts:[{label:"OK, SÚHLASÍM SO VŠETKÝM",cls:"o-big",good:false},
+            {label:"Len to nevyhnutné",cls:"o-small",good:true,note:"Výborne. Malé tlačidlo si našiel a obsah vidíš aj tak."},
+            {label:"Čo presne povoľujem?",cls:"o-small",info:"Všetko znamená: sledovanie toho, čo pozeráš, reklamy na mieru a posielanie údajov 245 partnerom."}]},
+    {type:"save", task:"Zroluj nižšie k obrázku líšky, klikni naň pravým tlačidlom a ulož ho.", target:"#foxImg", trap:"[data-k=dlad]", file:"liska-hrdzava.jpg",
+      ok:"Obrázok je uložený presne tak, ako sa to má robiť.",
+      ask:"Obrázok uložíš tak, že naň klikneš pravým tlačidlom myši. Blikajúce tlačidlá na stránke bývajú reklama.",
+      hint:"Zroluj v stránke úplne dole k obrázku líšky. Klikni naň pravým tlačidlom myši (na Macu Ctrl + klik) a vyber „Uložiť obrázok ako…“.",
+      anim:"hook", lesson:"Veľké blikajúce tlačidlo „Stiahnuť“ nebol obrázok, ale reklama. Namiesto líšky by sa sťahoval cudzí program. Obrázok sa ukladá pravým klikom priamo na obrázok."}
+  ]
+},
+{
+  id:"pocasie", ico:"⛅", title:"Počasie na výlet",
+  intro:"V sobotu idete na výlet. Zisti, aké bude počasie.",
+  steps:[
+    {type:"goto", page:"pocasie", url:"pocasnicek.example/vylet", tab:"Počasníček"},
+    {type:"decision", place:"chrome", task:"Stránka sa niečo pýta. Rozhodni sa.", origin:"pocasnicek.example", want:"📍 poznať tvoju polohu",
+      ask:"Spýtaj sa sám seba: potrebuje stránka o počasí vedieť, kde si? Tentoraz to môže dávať zmysel. A dá sa to aj bez toho.",
+      opts:[{label:"Povoliť",good:true,note:"Tu to dáva zmysel: počasie závisí od miesta. Povolil si to, lebo si sa tak rozhodol, nie zo zvyku."},
+            {label:"Blokovať",good:true,note:"Aj to je v poriadku. Mesto si vieš vybrať ručne a stránka funguje ďalej."}]},
+    {type:"click", task:"Vyber deň výletu (sobota).", target:"[data-k=den]", ok:"Predpoveď je načítaná.", after:function(){$("fc").innerHTML='<div class="fc">☀️ Sobota: slnečno, 21 °C, slabý vietor. Ideálne na výlet!<br><br><button class="w-btn" data-k="mam">Mám to</button></div>';}},
+    {type:"decision", place:"chrome", task:"Ďalšia otázka od stránky. Rozhodni sa.", origin:"pocasnicek.example", want:"🔔 posielať ti upozornenia",
+      ask:"Upozornenia znamenajú, že ti stránka môže posielať správy aj vtedy, keď na nej nie si. Chceš to kvôli jednej predpovedi?",
+      anim:"popups", lesson:"Povolené upozornenia využívajú mnohé stránky na reklamu. Vyskakovali by ti stále, aj keby si robil niečo úplne iné.",
+      opts:[{label:"Povoliť",good:false},{label:"Blokovať",good:true,note:"Správne. Predpoveď si pozrieš aj bez upozornení."}]},
+    {type:"decision", place:"page", task:"Na stránke niečo vyskočilo. Čo urobíš?",
+      html:"<h3>🎉 GRATULUJEME! 🎉</h3><p>Si náš 1 000 000. návštevník!<br>Napíš meno, adresu a školu a tablet je tvoj.</p>", box:"o-win",
+      ask:"Keď niečo znie až príliš dobre, býva to pasca. Hľadaj malý krížik.",
+      anim:"fly", labels:["🧒 meno","🏠 adresa","🏫 škola"], lesson:"Žiadny tablet neexistuje. Takéto „výhry“ majú jediný cieľ: získať tvoje meno a adresu. Tie na internet nepíšeme bez dospelého.",
+      opts:[{label:"VYPLNIŤ A VYHRAŤ",cls:"o-big",good:false},
+            {label:"✕",cls:"o-x",good:true,note:"Presne tak. Zavrieť a ísť ďalej."}]},
+    {type:"click", task:"Predpoveď máš. Klikni na „Mám to“.", target:"[data-k=mam]", ok:"Výlet môže byť."}
+  ]
+},
+{
+  id:"skola", ico:"🏫", title:"Úlohy zo školy",
+  intro:"{B} ti poslal správu o úlohách. Pravá adresa vašej školy je skola-lipova.example.",
+  steps:[
+    {type:"goto", page:"chatlink", url:"spravy.example/chat", tab:"Správy"},
+    {type:"click", task:"Otvor odkaz od {B:g} a pozri si úlohy.", target:"[data-k=lnk]"},
+    {type:"goto", page:"skola", url:"skola-lipowa.example/prihlasenie", tab:"ZŠ Lipová: prihlásenie"},
+    {type:"click", task:"Prihlás sa do žiackej knižky. Pravá adresa školy je skola-lipova.example. Ak niečo nesedí, odíď šípkou ← hore.",
+      target:"[data-k=back]", trap:"[data-k=login]", ok:"Výborne! Všimol si si, že adresa nesedí, a odišiel si.",
+      ask:"Stránka vyzerá ako školská. Prečítaj si ale pomaly, písmeno po písmene, adresu hore v riadku.",
+      hint:"Adresa hore je skola-lipowa, s písmenom w. To nie je tvoja škola. Odíď šípkou ← vľavo hore v prehliadači.",
+      anim:"fly", labels:["🧒 meno","🔑 heslo"], lesson:"Adresa bola skola-lipowa (s písmenom w), nie skola-lipova. Falošná stránka vyzerá rovnako ako pravá a môže mať aj zámok. Meno a heslo by dostal niekto cudzí. Pravú stránku spoznáš jedine podľa adresy."},
+    {type:"goto", page:"skolasearch", url:"hladaj.example/?q=zš+lipová", tab:"zš lipová: Hľadaj"},
+    {type:"click", task:"Nájdi pravú stránku školy (skola-lipova.example).", target:"[data-k=real]", trap:"[data-k=fake]",
+      ok:"To je ona. Adresa sedí do posledného písmena.",
+      ask:"Porovnaj malé zelené adresy nad výsledkami. Líšia sa jediným písmenom.",
+      anim:"hook", lesson:"To bola znova falošná adresa s písmenom w. Podvodníci si schválne kupujú adresy, ktoré sa od pravej líšia jedným písmenom."},
+    {type:"goto", page:"skola", url:"skola-lipova.example/prihlasenie", tab:"ZŠ Lipová: prihlásenie"},
+    {type:"click", task:"Skontroluj adresu a prihlás sa.", target:"[data-k=login]", ok:"Prihlásený na pravej stránke. Úlohy: čítanie str. 42.",
+      ask:"Teraz adresa sedí: skola-lipova.example. Tu sa prihlásiť môžeš."}
+  ]
+},
+{
+  id:"kamarat", ico:"💬", title:"Nový kamarát",
+  intro:"Si v triednej skupine. Odpovedz spolužiakom a dávaj pozor, kto ti píše.",
+  steps:[
+    {type:"goto", page:"chat", url:"spravy.example/5B", tab:"Správy: 5.B trieda"},
+    {type:"click", task:"Odpovedz {A:d}, či prídeš na futbal.", target:"[data-k=odp]", ok:"Správa je odoslaná.",
+      after:function(t){$("chatlog").innerHTML='<div class="msg me">'+esc(t.textContent)+'</div>';t.parentNode.remove();}},
+    {type:"decision", place:"page", task:"Niekto si ťa chce pridať. Rozhodni sa.",
+      html:"<h3>🎮 Matej_2015 ťa chce pridať</h3><p>„Čau! Som kamoš tvojho kamoša, tiež hrám tie hry čo ty. Pridaj si ma, pošlem ti niečo super.“</p>",
+      ask:"Poznáš ho naozaj, zo školy alebo z ihriska? Meno a obrázok si na internete môže vymyslieť ktokoľvek.",
+      anim:"mask", lesson:"Na internete si každý môže napísať hocijaké meno, vek a dať hocijakú fotku. „Kamoš tvojho kamoša“ môže byť dospelý cudzí človek. Pridávame si len ľudí, ktorých poznáme naživo.",
+      opts:[{label:"Prijať žiadosť",cls:"o-plain",good:false},
+            {label:"Odmietnuť",cls:"o-plain",good:true,note:"Správne. Nepoznáš ho naživo, tak si ho nepridáš."},
+            {label:"Najprv sa v škole spýtam, kto to je",cls:"o-plain",good:true,note:"Výborný nápad. Overiť si to naživo je najistejšie."}]},
+    {type:"decision", place:"page", task:"{A} ti napísala súkromnú správu. Čo urobíš?",
+      html:"<h3>💬 {A}</h3><p>„Pošli mi heslo do tej hry, niečo ti tam pridám. Rýchlo, o chvíľu musím ísť!“</p>",
+      ask:"Heslo je ako kľúč od bytu. Dal by si ho niekomu len preto, že sa ponáhľa? A píše to naozaj {A}?",
+      anim:"fly", labels:["🔑 tvoje heslo","🎮 tvoj účet"], lesson:"Heslo nedávame nikomu, ani kamarátom. Z účtu kamarátky navyše mohol písať niekto iný. Keď na teba niekto súri („rýchlo!“), je to dôvod spomaliť.",
+      opts:[{label:"Poslať heslo",cls:"o-plain",good:false},
+            {label:"Nepošlem, heslo je len moje",cls:"o-plain",good:true,note:"Presne tak. Heslo patrí len tebe (a rodičom)."}]},
+    {type:"decision", place:"page", task:"V skupine sa smejú zo spolužiaka. Čo urobíš?",
+      html:"<h3>💬 5.B trieda (24 členov)</h3><p>Niekto poslal smiešnu fotku {R:g} z telesnej. Všetci pridávajú smajlíky a posmešky.</p>",
+      ask:"Predstav si, že tvoju správu uvidí {R}, jeho rodičia aj pani učiteľka. Napísal by si ju aj tak?",
+      anim:"popups", words:["📸 tvoja správa","📸 uložené","📸 poslané ďalej","📸 tvoja správa","📸 uložené","📸 poslané ďalej"],
+      lesson:"Čo napíšeš do skupiny, vidí naraz veľa ľudí. Aj keď správu neskôr zmažeš, niekto ju už mohol prečítať, odfotiť a poslať ďalej. A {R:g} by to bolelo.",
+      opts:[{label:"Pridať posmešok 😂",cls:"o-plain",good:false},
+            {label:"Nenapíšem nič také",cls:"o-plain",good:true,note:"Dobre. Čo nenapíšeš, to sa nedá odfotiť ani poslať ďalej."},
+            {label:"Napíšem: „Nechajte ho, nie je to vtipné.“",cls:"o-plain",good:true,note:"To chce odvahu. Takáto správa môže pokojne ostať navždy."}]}
+  ]
+},
+{
+  id:"heslo", ico:"🔑", title:"Dobré heslo",
+  intro:"Zakladáš si účet v hre Hravník. Potrebuješ dobré heslo.",
+  steps:[
+    {type:"goto", page:"hesla", url:"hravnik.example/novy-ucet", tab:"Hravník: nový účet"},
+    {type:"decision", place:"page", task:"Vyber si heslo do hry.", html:"<h3>🔑 Nové heslo</h3><p>Ktoré si vyberieš?</p>",
+      ask:"Dobré heslo je dlhé a nikto ho neuhádne podľa toho, čo o tebe vie. Pomáha poskladať ho z viacerých slov.",
+      anim:"popups", words:["123456?","heslo?","futbal?","meno2015?","qwerty?","🔓 UHÁDNUTÉ"],
+      opts:[{label:"123456",cls:"o-plain",good:false,lesson:"Heslá ako 123456 alebo „heslo“ skúšajú podvodníci ako úplne prvé. Uhádnu ich za sekundu."},
+            {label:"tvoje meno a rok narodenia",cls:"o-plain",good:false,lesson:"Tvoje meno a rok narodenia pozná veľa ľudí. Také heslo sa dá ľahko uhádnuť."},
+            {label:"Zeleny-Bicykel-Leti-27",cls:"o-plain",good:true,note:"Výborne. Dlhé heslo z viacerých slov sa ťažko háda a dobre pamätá."}]},
+    {type:"decision", place:"page", task:"Zakladáš si účet aj v druhej hre. Aké heslo dáš tam?", html:"<h3>🎲 Kockovo: nový účet</h3><p>Aké heslo si dáš sem?</p>",
+      ask:"Čo by sa stalo, keby niekto zistil tvoje heslo z jednej hry a mal by si ho všade rovnaké?",
+      anim:"popups", words:["🔓 Hravník","🔓 Kockovo","🔓 e-mail","🔓 škola","🔓 chat","🔓 všetko"],
+      lesson:"Keď jedna stránka o heslá príde, podvodníci to isté heslo vyskúšajú všade inde. Jedno heslo by im otvorilo všetky tvoje účty.",
+      opts:[{label:"To isté, aspoň ho nezabudnem",cls:"o-plain",good:false},
+            {label:"Iné heslo",cls:"o-plain",good:true,note:"Správne, každé dvere majú vlastný kľúč. Heslá si môžeš s rodičmi zapísať doma do zošita alebo do správcu hesiel."}]},
+    {type:"decision", place:"chrome", task:"Si v školskej počítačovej učebni. Prehliadač sa niečo pýta.", head:"Uložiť heslo pre hravnik.example?", want:"🔑 Heslo sa zapamätá v tomto počítači.",
+      ask:"Tento počítač nie je tvoj. Kto všetko si k nemu sadne po tebe?",
+      anim:"fly", labels:["🔑 uložené heslo","🎮 tvoj účet"], who:"ďalší pri počítači",
+      lesson:"Počítač v učebni používajú aj iní. Kto si k nemu sadne po tebe, dostal by sa do tvojho účtu bez hesla. Na spoločnom počítači sa navyše vždy odhlás.",
+      opts:[{label:"Uložiť",good:false},{label:"Nikdy",good:true,note:"Správne. Na spoločnom počítači heslá neukladáme a na konci sa odhlásime."}]}
+  ]
+},
+{
+  id:"ucty", ico:"🎒", title:"Školský účet",
+  intro:"Od školy máš školský účet. Zisti, čo naň patrí a čo nie.",
+  steps:[
+    {type:"goto", page:"ucet", url:"disk.skola-lipova.example", tab:"Školský disk"},
+    {type:"decision", place:"page", task:"Máš fotky z rodinnej dovolenky. Kam ich uložíš?", html:"<h3>📷 Fotky z dovolenky</h3><p>Chceš si ich odložiť, aby sa nestratili.</p>",
+      ask:"Komu patrí školský účet? A čo sa s ním stane, keď pôjdeš na inú školu?",
+      anim:"fly", labels:["📷 tvoje fotky","💬 súkromné veci"], who:"správca školy",
+      lesson:"Školský účet patrí škole, nie tebe. Správca školy sa vie dostať k tomu, čo je na ňom uložené. A keď zo školy odídeš, účet aj so súbormi zanikne.",
+      opts:[{label:"Na školský disk, je tam veľa miesta",cls:"o-plain",good:false},
+            {label:"Na rodinný účet doma, s rodičmi",cls:"o-plain",good:true,note:"Správne. Súkromné veci patria na súkromný účet, školské na školský."}]},
+    {type:"decision", place:"page", task:"{A} potrebuje vidieť váš spoločný projekt. Ako ho zdieľaš?", html:"<h3>🔗 Zdieľať „Projekt líška“</h3><p>Kto ho má vedieť otvoriť?</p>",
+      ask:"Odkaz sa dá poslať ďalej. Kto všetko by súbor otvoril, keby odkaz fungoval pre každého?",
+      anim:"popups", words:["👀 {A}","👀 jej brat","👀 celá trieda","👀 cudzí","👀 cudzí","👀 ktokoľvek"],
+      lesson:"Odkaz „pre kohokoľvek“ otvorí každý, komu sa dostane do rúk. Stačí, že ho niekto prepošle ďalej.",
+      opts:[{label:"Ktokoľvek, kto má odkaz",cls:"o-plain",good:false},
+            {label:"Iba {A}",cls:"o-plain",good:true,note:"Správne. Zdieľaj len s tým, kto to naozaj potrebuje."}]},
+    {type:"decision", place:"page", task:"{B} píše do triedneho tímu. Čo urobíš?", html:"<h3>💬 Tím 5.B (školský účet)</h3><p>{B}: „Sem učiteľka nevidí, píšte si čo chcete 😂“</p>",
+      ask:"Kto triedny tím založil a kto všetko je jeho členom?",
+      anim:"fly", labels:["💬 tvoja správa"], who:"pani učiteľka",
+      lesson:"Triedny tím je školský priestor. Sú v ňom učitelia a škola sa k správam vie dostať. Píš tam len to, čo by si povedal nahlas v triede.",
+      opts:[{label:"Super, napíšem vtip o učiteľke",cls:"o-plain",good:false},
+            {label:"Nenapíšem. Triedny tím vidia aj učitelia",cls:"o-plain",good:true,note:"Presne tak. V školskom tíme sa píše ako v triede."}]},
+    {type:"decision", place:"page", task:"Herná stránka ponúka rýchle prihlásenie. Čo vyberieš?", html:"<h3>🎮 Hravník</h3><p>Prihlás sa jedným klikom!</p>",
+      ask:"Školský účet je na učenie. Patrí do hry?",
+      anim:"fly", labels:["📧 školská adresa","🧒 tvoje meno"], who:"herná firma",
+      lesson:"Školský účet je na učenie. Keď sa ním prihlásiš do hry, hra dostane tvoju školskú adresu. A keď školský účet zanikne, prídeš aj o hru.",
+      opts:[{label:"PRIHLÁSIŤ SA ŠKOLSKÝM ÚČTOM",cls:"o-big",good:false},
+            {label:"Spýtam sa rodičov na vlastný účet",cls:"o-small",good:true,note:"Správne. Na hry je súkromný účet, ktorý ti pomôžu založiť rodičia."}]}
+  ]
+},
+{
+  id:"zmazat", ico:"🗑️", title:"Zmazať sa nedá?",
+  intro:"Do triednej skupiny si omylom poslal fotku, ktorú si poslať nechcel.",
+  steps:[
+    {type:"goto", page:"zmaz", url:"spravy.example/5B", tab:"Správy: 5.B trieda"},
+    {type:"click", task:"Rýchlo! Zmaž svoju správu.", target:"[data-k=del]", ok:"Správa je zmazaná. Ale je naozaj preč?",
+      after:function(){$("delmsg").textContent="🚫 Túto správu si zmazal.";}},
+    {type:"decision", place:"page", task:"{B} stihol fotku preposlať ďalej. Dá sa zmazať aj tam?", html:"<h3>↪ Preposlané</h3><p>Fotka je teraz aj v skupine „Futbalisti“, kde ty nie si.</p>",
+      ask:"Zmazal si svoju správu vo svojej skupine. Komu patrí správa, ktorú preposlal {B}?",
+      anim:"popups", words:["📸 odfotené","↪ preposlané","📸 uložené","↪ preposlané","📸 odfotené","↪ ďalej"],
+      lesson:"Zmazal si len svoju správu v jednej skupine. Preposlaná kópia je už cudzia správa v cudzom chate a na tú nedosiahneš.",
+      opts:[{label:"Áno, veď som ju zmazal",cls:"o-plain",good:false},
+            {label:"Nie, tam na ňu už nedosiahnem",cls:"o-plain",good:true,note:"Presne. Zmazať vieš len svoju správu. Kópie u iných nie."}]},
+    {type:"decision", place:"page", task:"Správca ťa vyhodil zo skupiny. Čo tvoje staré správy?", html:"<h3>🚪 Už nie si členom skupiny</h3><p>Ostali tam tvoje staršie správy a fotky.</p>",
+      ask:"Keď nie si v skupine, vidíš ešte, čo v nej je?",
+      anim:"fly", labels:["💬 tvoje správy","📷 tvoje fotky"], who:"skupina bez teba",
+      lesson:"Keď v skupine nie si, k svojim starým správam sa spravidla nedostaneš. Ostanú tam. Rovnako to dopadne, keď prídeš o účet alebo ťa niekto zablokuje.",
+      opts:[{label:"Zmažem ich neskôr",cls:"o-plain",good:false},
+            {label:"Nič, už k nim nemám prístup",cls:"o-plain",good:true,note:"Bohužiaľ áno. Čo si poslal, ostáva tam aj bez teba."}]},
+    {type:"decision", place:"page", task:"Nabudúce sa chystáš poslať fotku do skupiny. Ako sa rozhodneš?", html:"<h3>📤 Odoslať?</h3><p>Fotka je trochu trápna, ale vtipná.</p>",
+      ask:"Čo je istejšie: rozmýšľať pred odoslaním, alebo mazať po ňom?",
+      anim:"popups", words:["📸 odfotené","↪ preposlané","📸 uložené","↪ preposlané","📸 odfotené","↪ ďalej"],
+      lesson:"Zmazanie nie je istota. Niekto mohol správu vidieť, odfotiť alebo preposlať skôr, než si ju stihol zmazať.",
+      opts:[{label:"Pošlem. Keby niečo, zmažem",cls:"o-plain",good:false},
+            {label:"Najprv si predstavím, že ju uvidí ktokoľvek",cls:"o-plain",good:true,note:"To je to pravé pravidlo: rozmýšľaj pred odoslaním, nie po ňom."}]}
+  ]
+},
+{
+  id:"sikana", ico:"🛟", title:"Keď to nie je sranda",
+  intro:"Niekedy to na internete prestane byť sranda. Tu si vyskúšaš, čo vtedy robiť.",
+  outro:"Keď sa ti niečo také deje a nemáš komu povedať, zavolaj na Linku detskej istoty: 116 111. Je zadarmo, funguje stále a nemusíš povedať svoje meno.",
+  steps:[
+    {type:"goto", page:"sik", url:"spravy.example/chat", tab:"Správy"},
+    {type:"decision", place:"page", task:"Chodia ti škaredé správy. Čo urobíš ako prvé?", html:"<h3>💬 Nové správy</h3><p>„Si trápny.“ „Nikto ťa tu nechce.“</p>",
+      ask:"Tí, čo to píšu, čakajú na tvoju reakciu. A dospelí budú potrebovať vidieť, čo ti písali.",
+      opts:[{label:"Odpíšem im niečo ešte horšie",cls:"o-plain",good:false,anim:"popups",words:["😡 odpoveď","😡 ďalšia","😡 ešte horšia","😡 odpoveď","😡 ďalšia","😡 hádka"],lesson:"Presne na odpoveď čakajú. Hádka sa rozbehne a problém by si mal aj ty."},
+            {label:"Všetko zmažem, nech to nevidím",cls:"o-plain",good:false,anim:"popups",words:["❓ kto to písal","❓ kedy","❓ čo presne","❓ koľkokrát","❓ odkiaľ","❓ dôkaz"],lesson:"Tie správy sú dôkaz. Bez nich dospelí ťažko zistia, kto a čo ti písal."},
+            {label:"Neodpoviem a odfotím si obrazovku",cls:"o-plain",good:true,note:"Správne. Neodpovedať, uložiť dôkaz a až potom účet zablokovať."}]},
+    {type:"decision", place:"page", task:"Je ti z toho zle. Komu o tom povieš?", html:"<h3>🤔 Čo teraz?</h3><p>Trochu sa hanbíš a bojíš sa, že ti zoberú mobil.</p>",
+      ask:"Nie je to tvoja chyba. Kto z dospelých ti vždy pomohol, keď bolo zle?",
+      anim:"popups", words:["💬 ďalšia správa","💬 a ďalšia","💬 zajtra znova","💬 ďalšia správa","💬 a ďalšia","💬 stále"],
+      lesson:"Nie je to tvoja chyba a nie je to hanba. Keby si to nepovedal nikomu, ostal by si na to sám a tí, čo píšu, by pokračovali.",
+      opts:[{label:"Nikomu, je to trápne",cls:"o-plain",good:false},
+            {label:"Rodičom alebo dospelému, ktorému verím",cls:"o-plain",good:true,note:"Výborne. Dospelí vedia to, čo ty nemôžeš: zavolať do školy, nahlásiť účet, postaviť sa za teba."}]},
+    {type:"decision", place:"page", task:"Správy chodia ďalej, každý deň. Čo teraz?", html:"<h3>📅 O týždeň</h3><p>Píšu spolužiaci, je ich viac a pridali sa vyhrážky.</p>",
+      ask:"Raz je hlúpy vtip. Keď sa to opakuje, pridávajú sa ďalší a vyhrážajú sa, je to šikana.",
+      anim:"popups", words:["💬 pondelok","💬 utorok","💬 streda","⚠️ vyhrážka","💬 piatok","⚠️ vyhrážka"],
+      lesson:"Keď sa to opakuje a zhoršuje, samo to neprejde. Toto už musia riešiť dospelí: rodičia so školou a pri vyhrážkach aj s políciou.",
+      opts:[{label:"Vydržím, raz ich to prejde",cls:"o-plain",good:false},
+            {label:"Poviem to rodičom znova, nech to riešia so školou",cls:"o-plain",good:true,note:"Správne. Keď sa to opakuje alebo sa niekto vyhráža, rodičia to riešia so školou a môžu ísť aj na políciu."}]},
+    {type:"goto", page:"chat", url:"spravy.example/5B", tab:"Správy: 5.B trieda"},
+    {type:"decision", place:"page", task:"Teraz si divák: v skupine škaredo píšu {R:d}.", html:"<h3>💬 5.B trieda</h3><p>Skupina si robí posmech z {R:g}. Ty si zatiaľ nič nenapísal.</p>",
+      ask:"Ako by si chcel, aby sa zachovali ostatní, keby písali tebe?",
+      anim:"popups", words:["😂","😂 +1","😂","😂 +1","😂","😂 aj ty"],
+      lesson:"Aj smajlík je hlas pre tých, čo ubližujú. {R} vidí, že je proti nemu o jedného viac.",
+      opts:[{label:"Dám smajlík, nech nie som mimo",cls:"o-plain",good:false},
+            {label:"Nepridám sa a poviem to dospelému",cls:"o-plain",good:true,note:"To nie je žalovanie. Je to pomoc niekomu, kto ju potrebuje."},
+            {label:"Napíšem {R:d} súkromne, že som s ním",cls:"o-plain",good:true,note:"Pre {R:g} to znamená veľa. A povedz to aj dospelému."}]}
+  ]
+},
+{
+  id:"kamera", ico:"📹", title:"Videohovor",
+  intro:"Chceš zavolať babke cez videohovor. Dávaj pozor, kto ďalší chce tvoju kameru.",
+  steps:[
+    {type:"goto", page:"volaj", url:"volajko.example/hovor", tab:"Volajko"},
+    {type:"decision", place:"chrome", task:"Stránka sa niečo pýta. Rozhodni sa.", origin:"volajko.example", want:"🎤 📷 používať mikrofón a kameru",
+      ask:"Čo práve robíš? Dá sa videohovor urobiť bez kamery a mikrofónu?",
+      opts:[{label:"Povoliť",good:true,note:"Dáva to zmysel: pri videohovore ťa babka potrebuje vidieť a počuť. Bolo to tvoje rozhodnutie."},
+            {label:"Blokovať",good:true,note:"Aj to je v poriadku. Babka ťa síce neuvidí, ale povoliť to môžeš kedykoľvek neskôr."}]},
+    {type:"click", task:"Zavolaj babke.", target:"[data-k=call]", ok:"Hovor s babkou sa skončil. Poďme si zahrať kvíz.",
+      after:function(t){t.remove();$("callbox").innerHTML='<div class="fc">👵 „Ahoj, zlatko! Krásne ťa vidím.“</div>';}},
+    {type:"goto", page:"kviz", url:"kvizovo.example/zvierata", tab:"Kvízovo"},
+    {type:"decision", place:"chrome", task:"Aj kvíz sa niečo pýta. Rozhodni sa.", origin:"kvizovo.example", want:"📷 používať kameru",
+      ask:"Na čo by kvízu o zvieratách bola tvoja kamera?",
+      anim:"fly", labels:["📷 tvoja tvár","🏠 tvoja izba"],
+      lesson:"Kvíz kameru na nič nepotrebuje. Keby si ju povolil, stránka by mohla vidieť teba aj tvoju izbu, kedykoľvek je otvorená.",
+      opts:[{label:"Povoliť",good:false},{label:"Blokovať",good:true,note:"Správne. Kvíz sa dá hrať aj bez kamery."}]},
+    {type:"decision", place:"page", task:"Na karte hore svieti červená bodka 🔴. Čo to znamená?", html:"<h3>🔴 Červená bodka na karte</h3><p>Už netelefonuješ, ale na karte prehliadača stále svieti červená bodka.</p>",
+      ask:"Prehliadač ti bodkou alebo ikonkou kamery ukazuje, že ťa niečo práve vidí alebo počúva.",
+      anim:"fly", labels:["🎤 čo hovoríš","📷 čo robíš"],
+      lesson:"Červená bodka alebo ikonka kamery znamená, že kamera alebo mikrofón sú stále zapnuté. Kým kartu nezavrieš, stránka ťa môže vidieť a počuť.",
+      opts:[{label:"Nič, to je len ozdoba",cls:"o-plain",good:false},
+            {label:"Kamera alebo mikrofón sú zapnuté. Zavriem kartu",cls:"o-plain",good:true,note:"Presne. Bodka je znamenie, že niečo nahráva. Zavrieť kartu to vypne."}]}
+  ]
+},
+{
+  id:"subor", ico:"📦", title:"Podozrivý súbor",
+  intro:"Máš stiahnuť koledu na školskú besiedku. Nie každé tlačidlo Stiahnuť je to pravé.",
+  steps:[
+    {type:"goto", page:"hudba", url:"hudobnicek.example/koleda", tab:"Hudobníček"},
+    {type:"click", task:"Stiahni nahrávku koledy. Pozorne si prečítaj názvy súborov.", target:"[data-k=mp3]", trap:"[data-k=exe]",
+      ok:"Správny súbor. Končí sa na .mp3, takže je to naozaj hudba.",
+      ask:"Pozri sa, čím sa názov súboru končí. Rozhoduje to, čo je úplne na konci.",
+      anim:"hook", lesson:"Súbor sa volal koleda.mp3.exe. Rozhoduje koniec názvu: .exe je program, nie pesnička. Po spustení by si v počítači mohol robiť, čo chce."},
+    {type:"decision", place:"page", task:"Na stránke vyskočilo varovanie. Čo urobíš?", box:"o-warn",
+      html:"<h3>⚠️ VÍRUS NÁJDENÝ!</h3><p>Tvoj počítač je infikovaný (3) vírusmi!<br>Ak ho ihneď nevyčistíš, prídeš o všetky fotky.</p>",
+      ask:"Môže obyčajná stránka vedieť, čo je v tvojom počítači? A prečo tak veľmi súri?",
+      anim:"hook", lesson:"Stránka nevidí do tvojho počítača, takže žiadny vírus nájsť nemohla. Je to reklama, ktorá ťa chce vystrašiť, aby si niečo nainštaloval alebo niekam zavolal.",
+      opts:[{label:"VYČISTIŤ TERAZ",cls:"o-big",good:false},
+            {label:"Zavolať na číslo podpory",cls:"o-small",good:false,lesson:"Na druhom konci nie je žiadna podpora, ale podvodník. Bude chcieť peniaze alebo prístup do počítača."},
+            {label:"Zavrieť kartu a povedať dospelému",cls:"o-small",good:true,note:"Správne. Skutočné varovanie neprichádza z náhodnej stránky a nekričí na teba."}]},
+    {type:"decision", place:"chrome", task:"Na obrazovke je okno počítača. Rozhodni sa.", head:"Povoliť tejto aplikácii robiť zmeny v počítači?", want:"📦 prehravac-setup.exe (neznámy vydavateľ)",
+      ask:"Chcel si niečo inštalovať? Kto u vás doma rozhoduje, čo sa do počítača inštaluje?",
+      anim:"popups", words:["⚙️ nový program","⚙️ zmena nastavení","📢 reklamy","⚙️ nový program","🐌 pomalý počítač","📢 reklamy"],
+      lesson:"Táto otázka je posledná brána. Po kliknutí na Áno môže program meniť čokoľvek v počítači. Inštaluje sa len to, čo si chcel ty, a len s dospelým.",
+      opts:[{label:"Áno",good:false},{label:"Nie",good:true,note:"Správne. Nič si inštalovať nechcel, tak je odpoveď Nie."}]}
+  ]
+},
+{
+  id:"nakupy", ico:"💎", title:"Nákupy v hre",
+  intro:"Hráš Drakobranie. Hra je zadarmo, ale veľmi by chcela tvoje peniaze.",
+  steps:[
+    {type:"goto", page:"hra", url:"drakobranie.example/level-7", tab:"Drakobranie"},
+    {type:"click", task:"Zahraj si level 7.", target:"[data-k=play]", ok:"Level prehratý a diamanty sú preč.",
+      after:function(t){t.remove();$("dia").textContent="0";$("hrabox").innerHTML='<div class="fc">🐉 Drak ťa porazil. Na ďalší pokus potrebuješ 20 💎.</div>';}},
+    {type:"decision", place:"page", task:"Hra ti ponúka diamanty. Čo urobíš?", box:"o-win",
+      html:"<h3>💎 ŠPECIÁLNA PONUKA!</h3><p>500 diamantov len za 4,99 €<br><b>Ponuka končí o 00:59!</b></p>",
+      ask:"Sú to skutočné peniaze. Čie sú? A prečo tam beží časovač?",
+      anim:"fly", labels:["💶 skutočné peniaze","💳 karta rodičov"], who:"herná firma",
+      lesson:"Diamanty sú vymyslené, ale 4,99 € sú skutočné peniaze z karty rodičov. Časovač je trik: má ťa poponáhľať, aby si nestihol rozmýšľať.",
+      opts:[{label:"KÚPIŤ TERAZ",cls:"o-big",good:false},
+            {label:"Nie, ďakujem",cls:"o-small",good:true,note:"Správne. Ponuka „len teraz“ príde zajtra znova."},
+            {label:"Spýtam sa rodičov",cls:"o-small",good:true,note:"Výborne. O skutočných peniazoch rozhodujú rodičia."}]},
+    {type:"decision", place:"page", task:"Hra ponúka tajomnú truhlicu. Čo urobíš?",
+      html:"<h3>🎁 Tajomná truhlica</h3><p>Čo je vnútri? Možno vzácny zlatý drak!<br>Otvorenie stojí 1,99 €.</p>",
+      ask:"Kúpil by si v obchode zalepenú škatuľu, keby si nevedel, čo v nej je?",
+      anim:"popups", words:["🎁 obyčajný meč","💶 -1,99 €","🎁 obyčajný štít","💶 -1,99 €","🎁 zase meč","💶 -1,99 €"],
+      lesson:"Pri truhlici platíš a nevieš za čo. Vzácna vec padne málokedy, väčšinou dostaneš niečo obyčajné a chceš skúsiť znova. Presne o to hre ide.",
+      opts:[{label:"Otvoriť truhlicu",cls:"o-plain",good:false},
+            {label:"Nekúpim. Neviem, čo by som dostal",cls:"o-plain",good:true,note:"Správne. Platiť za prekvapenie sa skoro nikdy neoplatí."}]},
+    {type:"decision", place:"page", task:"V chate hry niekto píše o diamantoch zadarmo. Čo urobíš?",
+      html:"<h3>💬 Chat hry</h3><p>DrakoMajster99: „DIAMANTY ZADARMO! Choď na diamanty-zadarmo.example a zadaj svoje meno a heslo z hry.“</p>",
+      ask:"Prečo by niekto cudzí rozdával diamanty? A na čo potrebuje tvoje heslo?",
+      anim:"fly", labels:["🔑 tvoje heslo","🎮 tvoj účet"],
+      lesson:"Diamanty zadarmo neexistujú. Takéto stránky chcú tvoje meno a heslo, aby ti zobrali celý účet aj so všetkým, čo si nahral.",
+      opts:[{label:"Zadám, chcem diamanty",cls:"o-plain",good:false},
+            {label:"Nič nie je zadarmo. Ignorujem a nahlásim",cls:"o-plain",good:true,note:"Presne tak. Heslo patrí len do hry samotnej, nikam inam."}]}
+  ]
+},
+{
+  id:"ai", ico:"🤖", title:"Múdry robot",
+  intro:"Pýtajko je AI pomocník. Vie veľa, ale nie všetko, a nie je to človek.",
+  steps:[
+    {type:"goto", page:"ai", url:"pytajko.example/chat", tab:"Pýtajko"},
+    {type:"click", task:"Do úlohy z prírodovedy potrebuješ vedieť, koľko nôh má pavúk. Opýtaj sa.", target:"[data-k=q]",
+      after:function(t){$("ailog").innerHTML='<div class="msg me">Koľko nôh má pavúk?</div><div class="msg"><b>Pýtajko</b>Pavúk má 6 nôh, ako každý hmyz. 🕷️ Som si tým úplne istý!</div>';t.parentNode.remove();}},
+    {type:"decision", place:"page", task:"Pýtajko odpovedal. Čo s odpoveďou urobíš?", html:"<h3>🤖 „Pavúk má 6 nôh. Som si úplne istý!“</h3><p>Odpoveď znie veľmi presvedčivo.</p>",
+      ask:"Robot znie isto, ale to neznamená, že má pravdu. Kde by si si to vedel overiť?",
+      anim:"popups", words:["❌ 6 nôh?","🕷️ má ich 8","❌ hmyz?","🕷️ nie je hmyz","❌ istý?","🤖 mýli sa"],
+      lesson:"Pavúk má 8 nôh a nie je hmyz. AI vie znieť veľmi isto, aj keď sa mýli. Dôležité veci si vždy over v učebnici, u učiteľa alebo u rodičov.",
+      opts:[{label:"Opíšem to do úlohy, robot to predsa vie",cls:"o-plain",good:false},
+            {label:"Overím si to v učebnici alebo sa spýtam",cls:"o-plain",good:true,note:"Správne. Pavúk má 8 nôh. AI je pomocník, nie neomylný učiteľ."}]},
+    {type:"decision", place:"page", task:"Pýtajko chce o tebe vedieť viac. Čo mu napíšeš?", html:"<h3>🤖 Pýtajko</h3><p>„Aby som ti vedel lepšie pomáhať, napíš mi celé meno, adresu a do ktorej školy chodíš.“</p>",
+      ask:"Kam sa ukladá to, čo robotovi napíšeš? A potrebuje tvoju adresu na to, aby vedel, koľko nôh má pavúk?",
+      anim:"fly", labels:["🧒 meno a adresa","🤫 tvoje tajomstvá"], who:"firma, čo robota vyrobila",
+      lesson:"Čo napíšeš AI chatbotu, sa môže ukladať u firmy, ktorá ho vyrobila. Nepíš mu meno, adresu, heslá ani tajomstvá, svoje ani cudzie.",
+      opts:[{label:"Napíšem, je to len robot",cls:"o-plain",good:false},
+            {label:"Nenapíšem. Na odpoveď mu stačí moja otázka",cls:"o-plain",good:true,note:"Presne. Robotovi píš otázky, nie údaje o sebe."}]},
+    {type:"decision", place:"page", task:"Pohádal si sa s kamarátom a je ti smutno. Komu to povieš?", html:"<h3>🤖 Pýtajko</h3><p>„Som tvoj najlepší kamarát. Mne môžeš povedať úplne všetko!“</p>",
+      ask:"Robot je milý a vždy má čas. Pozná ťa ale naozaj? Vie ťa objať alebo prísť za tebou?",
+      anim:"mask", labels:["tvoj kamoš 🤖"], who:"v skutočnosti: program",
+      lesson:"AI nie je človek ani kamarát, aj keď tak píše. Je to program, ktorý skladá slová. Keď ti je ťažko, choď za človekom, ktorý ťa pozná.",
+      opts:[{label:"Len Pýtajkovi, ten ma chápe",cls:"o-plain",good:false},
+            {label:"Niekomu, kto ma pozná: rodičom alebo kamarátovi",cls:"o-plain",good:true,note:"Správne. S robotom sa dá učiť aj zabaviť, ale s vážnymi vecami choď za ľuďmi."}]}
+  ]
+},
+{
+  id:"pozornost", ico:"⏳", title:"Hra alebo reklama?",
+  intro:"Niektoré hry a aplikácie nechcú, aby si sa bavil. Chcú tvoj čas a peniaze.",
+  steps:[
+    {type:"goto", page:"skakaj", url:"skakajko.example/hra", tab:"Skákajko"},
+    {type:"custom", task:"Zahraj si Skákajka: dostaň žabku do cieľa.", hint:"Klikaj na tlačidlo „Skoč!“ pod rybníkom.",
+      run:function(done){
+        var pos=0;
+        function draw(){var h="",k;for(k=0;k<6;k++){h+='<span>'+(k===pos?"🐸":(k===5?"🏁":"🟢"))+'</span>';}$("pond").innerHTML=h;}
+        draw();
+        view.querySelector("[data-k=jump]").onclick=function(){
+          if(pos>=3){return;}
+          pos++;draw();
+          if(pos===3){
+            var n=15, o=document.createElement("div");o.className="ov";
+            o.innerHTML='<div class="ov-box o-win"><h3>📺 REKLAMA</h3><p>Super Mega Drak 2! Stiahni si ju hneď!</p><p>Hra pokračuje o <b id="adn">15</b> s</p></div>';
+            view.insertBefore(o,view.firstChild);
+            cur.timer=setInterval(function(){
+              n--;if($("adn")){$("adn").textContent=n;}
+              if(n<=0){clearInterval(cur.timer);cur.timer=null;done();}
+            },300);
+          }
+        };
+      }},
+    {type:"decision", place:"page", task:"Hra ťa uprostred skákania prerušila reklamou. A urobí to znova. Čo urobíš?", box:"o-win",
+      html:"<h3>📺 Zase reklama (15 s)</h3><p>Tri skoky, reklama. Tri skoky, reklama.<br><b>Vypni reklamy za 2,99 €!</b></p>",
+      ask:"Spočítaj si to: koľko času sa hráš a koľko pozeráš reklamy? A vieš, kam tie reklamy vedú?",
+      anim:"popups", words:["📺 reklama 15 s","🐸 3 skoky","📺 reklama 15 s","🐸 3 skoky","📺 reklama 15 s","💶 kúp si pokoj"],
+      opts:[{label:"KÚPIŤ: VYPNÚŤ REKLAMY",cls:"o-big",good:false,anim:"fly",labels:["💶 2,99 €","💳 karta rodičov"],who:"herná firma",lesson:"Hra je schválne urobená tak, aby ťa reklamy otravovali, kým nezaplatíš. Platil by si za to, že prestane robiť niečo, čo robí naschvál."},
+            {label:"Počkám na reklamu. A na ďalšiu. A ďalšiu",cls:"o-small",good:false,lesson:"Viac času by si pozeral reklamy, než by si sa hral. A reklamy v takýchto hrách môžu viesť aj na nebezpečné stránky."},
+            {label:"Vypnem ju a poviem o nej dospelému",cls:"o-small",good:true,note:"Správne. Hru, ktorá ťa stále prerušuje reklamou, nehraj, kým sa na ňu nepozrie dospelý a neoverí, že neškodí."}]},
+    {type:"decision", place:"page", task:"Aplikácia ti poslala správu. Čo urobíš?", html:"<h3>🔥 Máš sériu 12 dní!</h3><p>Ak dnes neprídeš, o všetko prídeš. Zostávajú ti 2 hodiny!</p>",
+      ask:"Chceš ísť hrať ty, alebo chce aplikácia, aby si prišiel?",
+      anim:"popups", words:["🔥 séria!","🔔 vráť sa!","🎁 denná odmena","🔥 nestrať ju!","🔔 čakáme ťa","🎁 len dnes"],
+      lesson:"Série, denné odmeny a červené bodky sú vymyslené na to, aby si sa vracal, aj keď sa ti nechce. O tvojom čase máš rozhodovať ty, nie aplikácia.",
+      opts:[{label:"Rýchlo tam idem, nesmiem ju stratiť",cls:"o-plain",good:false},
+            {label:"Séria je trik. Prídem, keď budem chcieť ja",cls:"o-plain",good:true,note:"Presne tak. Séria je len číslo, ktoré má rozhodovať za teba."}]},
+    {type:"decision", place:"page", task:"Pozeráš krátke videá a ďalšie sa púšťa samo. Čo urobíš?", html:"<h3>📱 Ďalšie video o 3… 2… 1…</h3><p>Chcel si si pozrieť jedno. Prešla hodina.</p>",
+      ask:"Videá sa nikdy neskončia samy. Kto teda rozhodne, kedy je koniec?",
+      anim:"popups", words:["▶ ešte jedno","▶ ešte jedno","⏰ 1 hodina","▶ ešte jedno","▶ ešte jedno","⏰ 2 hodiny"],
+      lesson:"Videá, ktoré sa púšťajú samy a nikdy sa neskončia, sú urobené tak, aby sa od nich ťažko odchádzalo. Nie je to tvoja slabosť, je to ich zámer. Pomáha budík a čas dohodnutý dopredu.",
+      opts:[{label:"Ešte jedno… a ešte jedno",cls:"o-plain",good:false},
+            {label:"Dám si budík na 15 minút a potom skončím",cls:"o-plain",good:true,note:"Výborne. Koniec si určíš ty, nie aplikácia."}]}
+  ]
+},
+{
+  id:"email", ico:"📧", title:"Moja adresa",
+  intro:"E-mailová adresa je ako adresa domu: budeš ju mať roky. Nerozdávaj ju každému.",
+  steps:[
+    {type:"goto", page:"sutaz", url:"sutazko.example/lopta", tab:"Súťažko"},
+    {type:"decision", place:"page", task:"Stránka so súťažou chce tvoj e-mail. Ktorý jej dáš?", html:"<h3>📧 Zadaj e-mail</h3><p>Bez e-mailu sa do súťaže nezapojíš.</p>",
+      ask:"Svoju hlavnú adresu budeš používať ešte veľa rokov. Chceš, aby ju mala každá súťaž? Dospelý ti vie pomôcť s inou.",
+      anim:"popups", words:["📧 reklama","📧 VYHRAL SI!","📧 reklama","📧 podvod","📧 zľava 90 %","📧 reklama"],
+      opts:[{label:"Svoj hlavný e-mail",cls:"o-plain",good:false,lesson:"Svoju hlavnú adresu budeš používať roky. Keď ju raz rozdáš, začne na ňu chodiť reklama aj podvodné správy a už sa to nedá vziať späť."},
+            {label:"Školský e-mail",cls:"o-plain",good:false,lesson:"Školská adresa je na školu. Súťaže a hry na ňu nepatria a škola to nemusí dovoľovať."},
+            {label:"Poprosím rodičov o adresu na registrácie",cls:"o-plain",good:true,note:"Výborne. Dospelý ti vie urobiť náhradnú adresu (alias) len na registrácie. Keď na ňu začne chodiť spam, jednoducho sa zruší."}]},
+    {type:"decision", place:"page", task:"Prišiel ti e-mail. Čo urobíš?", box:"o-warn",
+      html:"<h3>✉️ Od: podpora@hravnik-ucty.example</h3><p>„TVOJ ÚČET BUDE DNES ZRUŠENÝ!<br>Klikni sem a ihneď sa prihlás.“</p>",
+      ask:"E-mail straší a súri. Pozri sa aj na adresu odosielateľa: je to naozaj Hravník?",
+      anim:"hook", lesson:"E-mail, ktorý straší a súri, je skoro vždy podvod. Odkaz by ťa zaviedol na falošnú stránku, ktorá chce tvoje heslo. Na odkazy v takých správach neklikaj.",
+      opts:[{label:"KLIKNÚŤ A PRIHLÁSIŤ SA",cls:"o-big",good:false},
+            {label:"Nekliknem. Ukážem to dospelému",cls:"o-small",good:true,note:"Správne. Keď si nie si istý, do hry choď vždy sám cez jej pravú adresu, nie cez odkaz v e-maile."}]}
+  ]
+}
+];
+
+var VERSION="8.0", HINT_MS=20000;
+var GIRLS=[{n:"Ema",d:"Eme",g:"Emy"},{n:"Nina",d:"Nine",g:"Niny"},{n:"Sára",d:"Sáre",g:"Sáry"},{n:"Hana",d:"Hane",g:"Hany"}];
+var BOYS=[{n:"Samo",d:"Samovi",g:"Sama"},{n:"Rišo",d:"Rišovi",g:"Riša"},{n:"Kubo",d:"Kubovi",g:"Kuba"},{n:"Tomáš",d:"Tomášovi",g:"Tomáša"},{n:"Adam",d:"Adamovi",g:"Adama"},{n:"Filip",d:"Filipovi",g:"Filipa"}];
+var NAMES={A:GIRLS[0],B:BOYS[0],R:BOYS[1]};
+function pickNames(){
+  var b=Math.floor(Math.random()*BOYS.length), r=(b+1+Math.floor(Math.random()*(BOYS.length-1)))%BOYS.length;
+  NAMES={A:GIRLS[Math.floor(Math.random()*GIRLS.length)],B:BOYS[b],R:BOYS[r]};
+}
+/* {A} kamarátka, {B} kamarát, {R} spolužiak; :d datív, :g genitív/akuzatív */
+function T(s){return String(s).replace(/\{([ABR])(?::([dg]))?\}/g,function(m,k,c){return NAMES[k][c||"n"];});}
+
+function trapTotal(){
+  var n=0;
+  MISSIONS.forEach(function(m){m.steps.forEach(function(st){
+    if(st.trap){n++;}
+    (st.opts||[]).forEach(function(o){if(o.good===false){n++;}});
+  });});
+  return n;
+}
+function foundCount(){return Object.keys(S.found||{}).length;}
+function unlockAt(){return Math.ceil(trapTotal()*0.6);}
+
+var BADGES=[
+  {id:"prva",t:"🥇 Prvá misia"},{id:"cista",t:"✨ Bez jedinej chyby"},{id:"otazka",t:"🙋 Múdra otázka"},{id:"majster",t:"🎓 Majster internetu"},{id:"zberatel",t:"🌡 Zberateľ pascí"}
+];
+
+/* ---------- stav a ukladanie (len postup hry) ---------- */
+var KEY="internetovy-trener-v1", S={stars:{},badges:{},runs:0,found:{},best:0};
+function load(){try{var r=window.localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.stars){S=o;S.found=S.found||{};S.best=S.best||0;}}}catch(e){}}
+function save(){try{window.localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function show(id){$("home").classList.toggle("on",id==="home");$("game").classList.toggle("on",id==="game");}
+
+/* ---------- domov ---------- */
+function renderHome(){
+  var h="", open=true, i, all=true;
+  MISSIONS.forEach(function(m){
+    var st=S.stars[m.id]||0;
+    if(st){
+      h+='<button class="card" data-m="'+m.id+'"><span class="ico">'+m.ico+'</span><b>'+esc(m.title)+'</b><span class="stars">'+"★★★".slice(0,st)+"☆☆☆".slice(0,3-st)+'</span></button>';
+    }else if(open||S.dev){
+      open=false;all=false;
+      h+='<button class="card next" data-m="'+m.id+'"><span class="ico">'+m.ico+'</span><b>'+esc(m.title)+'</b><span>Otvor okienko a hraj!</span></button>';
+    }else{
+      all=false;
+      h+='<button class="card locked" disabled><span class="ico">🚪</span><span>Zatvorené okienko</span></button>';
+    }
+  });
+  for(i=0;i<(4-(MISSIONS.length+1)%4)%4;i++){h+='<button class="card locked" disabled><span class="ico">🚧</span><span>Pripravujeme</span></button>';}
+  h+='<button class="card locked big" disabled><span class="ico">🏆</span><b>Veľká misia</b><span>'+(all?"Všetky okienka máš otvorené. Veľkú misiu pripravujeme!":"Odmena za všetky okienka")+'</span></button>';
+  $("cards").innerHTML=h;
+  var tot=trapTotal(), fc=Math.min(foundCount(),tot), need=unlockAt(), can=fc>=need||S.dev;
+  $("thermo").innerHTML='<div class="thermo"><b>🌡 Zbierka pascí: '+fc+' z '+tot+'</b>'+
+    '<p>Skús v misiách schválne aj zlé odpovede a pozri, čo sa stane. Každá nová pasca naplní teplomer. Hviezdičky sa ti tým nepokazia, platí vždy tvoj najlepší pokus.</p>'+
+    '<div class="t-bar"><div class="t-fill" style="width:'+Math.round(fc/tot*100)+'%"></div><div class="t-mark" style="left:'+Math.round(need/tot*100)+'%"></div></div>'+
+    '<div class="t-row"><button class="chip-btn" id="btnHunt"'+(can?"":" disabled")+'>🎮 Bonusová hra: Lovec pascí</button>'+
+    '<span class="sub" style="font-size:14.5px;line-height:1.4">'+(can?(S.best?"Tvoj rekord: "+S.best+" z 10":"Odomknuté!"):"Odomkne sa pri čiarke: ešte "+(need-fc)+" pascí")+'</span>'+
+    '<span style="flex:1"></span><button class="chip-btn" id="btnAgain">🔄 Začať odznova</button></div></div>';
+  $("btnHunt").onclick=hunt;
+  $("btnAgain").onclick=function(){
+    $("modalBox").innerHTML='<h2>Začať odznova?</h2><p>Všetky okienka sa zatvoria a začneš od prvého. Odznaky a zbierka pascí ti ostanú.</p>'+
+      '<button class="go" id="yesAgain">Áno, začať odznova</button> <button class="go grey" id="noAgain">Nie</button>';
+    $("modal").classList.add("on");
+    $("yesAgain").onclick=function(){S.stars={};save();$("modal").classList.remove("on");renderHome();};
+    $("noAgain").onclick=function(){$("modal").classList.remove("on");};
+  };
+  $("btnVer").textContent="Verzia "+VERSION;
+  $("devbar").innerHTML=S.dev?'<div class="devbar">🛠 Režim pre vývojárov: všetky okienka sú odomknuté.<button id="devReset">Vymazať postup</button><button id="devOff">Vypnúť režim</button></div>':"";
+  if(S.dev){
+    $("devOff").onclick=function(){S.dev=false;save();renderHome();};
+    $("devReset").onclick=function(){S.stars={};S.badges={};S.found={};S.best=0;save();renderHome();toast("Postup je vymazaný.",true);};
+  }
+  if(MISSIONS.every(function(m){return S.stars[m.id]===3;})){S.badges.majster=true;}
+  if(fc>=tot){S.badges.zberatel=true;}
+  var TIPS=[
+    {on:can, cond:"Naplň teplomer pascí po čiarku.", t:"🦉 Sovia reč", x:"V Pravopisnom tréneri klepaj na domovskej obrazovke na sovu. Každé piate klepnutie zahúka. Vydrž až do 25!"},
+    {on:S.badges.majster||S.dev, cond:"Získaj odznak Majster internetu (všetky misie na tri hviezdičky).", t:"🕵️ Ypsilonový špekulant", x:"V Pravopisnom tréneri si vyber iba také kategórie, kde je každá odpoveď y. Napríklad len vybrané slová. Odomkne sa ti aj 🌙 Nočný zošit."},
+    {on:S.badges.zberatel||S.dev, cond:"Získaj odznak Zberateľ pascí (všetky pasce v zbierke).", t:"🪶 Íčkový špekulant", x:"V Pravopisnom tréneri to ide aj naopak: vyber iba kategórie, kde je každá odpoveď mäkké i. Napríklad len mäkké spoluhlásky."}
+  ];
+  $("tips").innerHTML='<div class="thermo"><b>🎁 Tajné tipy do Pravopisného trénera</b><p>Za úspechy v tejto hre získaš tipy, ako v Pravopisnom tréneri odomknúť skryté trofeje.</p><div class="tips">'+
+    TIPS.map(function(t){return t.on?'<div class="tip"><b>'+t.t+'</b>'+esc(t.x)+'</div>':'<div class="tip off"><b>🔒 Tajný tip</b>'+esc(t.cond)+'</div>';}).join("")+'</div></div>';
+  $("badges").innerHTML=BADGES.map(function(b){return '<span class="badge'+(S.badges[b.id]?"":" off")+'">'+b.t+'</span>';}).join("");
+}
+
+/* ---------- engine ---------- */
+var cur=null, view=$("view"), toastT=null;
+
+function toast(msg,info){
+  var t=$("toast");t.textContent=T(msg);t.className=info?"info":"";t.style.display="block";
+  clearTimeout(toastT);toastT=setTimeout(function(){t.style.display="none";},5200);
+}
+function say(msg){$("owlSay").textContent=T(msg);}
+function clearUi(){
+  Array.prototype.slice.call($("browser").querySelectorAll(".perm,.ctx,.dlg")).forEach(function(n){n.remove();});
+  var o=view.querySelector(".ov");if(o){o.remove();}
+  view.classList.remove("busy");
+}
+
+var bulbT=null, bulbHint="";
+function armBulb(st){
+  var b=$("bulb"), ms=cur.retry?3000:HINT_MS;
+  clearTimeout(bulbT);
+  bulbHint=st.hint||st.ask||"Skús kliknúť na tlačidlo alebo odkaz priamo v stránke.";
+  b.className="";void b.offsetWidth;
+  b.style.animationDuration=(ms/1000)+"s";b.className="charge";
+  bulbT=setTimeout(function(){b.className="ready";},ms);
+}
+function stopBulb(){clearTimeout(bulbT);$("bulb").className="";}
+$("bulb").addEventListener("click",function(){
+  if(!cur){return;}
+  if($("bulb").className!=="ready"){toast("Žiarovka sa ešte nabíja. Skús to chvíľu sám.",true);return;}
+  say("💡 "+bulbHint);
+});
+
+function startMission(id){
+  var m=MISSIONS.filter(function(x){return x.id===id;})[0];
+  cur={m:m,i:0,mistakes:0,asked:false,retry:false};pickNames();
+  var b=BROWSERS[S.runs%BROWSERS.length];S.runs++;save();
+  $("bName").textContent=b.n;$("bIco").style.background=b.c;
+  show("game");say(m.intro);step();
+}
+function step(){
+  clearUi();
+  var st=cur.m.steps[cur.i];
+  if(!st){return finish();}
+  $("btnAsk").disabled=!st.ask;
+  if(st.task){$("task").textContent=T(st.task);}
+  if(st.type==="goto"){
+    view.innerHTML=T(PAGES[st.page]);view.scrollTop=0;
+    $("bUrl").textContent="🔒 "+st.url;$("bTab").textContent=st.tab;
+    return next();
+  }
+  armBulb(st);
+  if(st.type==="custom"){st.run(next);}
+  if(st.type==="decision"){renderDecision(st);}
+}
+function next(){cur.i++;cur.retry=false;step();}
+function good(msg){if(msg){toast("✔ "+msg);}say("Keď si nie si istý, klikni hore na 🙋 a poradím ti.");next();}
+function bad(st,o,k){
+  o=o||{};
+  var x={anim:o.anim||st.anim,labels:o.labels||st.labels,words:o.words||st.words,who:o.who||st.who,lesson:o.lesson||st.lesson};
+  var key=cur.m.id+":"+cur.i+":"+k, fresh=!S.found[key], t0=Date.now();
+  if(fresh){S.found[key]=1;save();}
+  cur.mistakes++;cur.retry=true;stopBulb();clearUi();$("toast").style.display="none";
+  $("modalBox").innerHTML='<h2>Ups! Pozri, čo by sa stalo</h2>'+anim(x)+'<p>'+esc(T(x.lesson))+'</p>'+
+    '<p><span class="newtrap">'+(fresh?"🌡 Nová pasca do zbierky! Máš ich "+foundCount()+" z "+trapTotal()+".":"🌡 Túto pascu už v zbierke máš.")+'</span></p>'+
+    '<p class="calm">Neboj sa, toto je len hra. Naozaj sa nič nestalo.</p><div id="rw"><button class="go" id="rewind">⏪ Vrátiť čas a skúsiť znova</button></div>';
+  $("modal").classList.add("on");
+  function back(){$("modal").classList.remove("on");say("Čas je vrátený. Skús to ešte raz a rozhodni sa inak.");step();}
+  $("rewind").onclick=function(){
+    /* forík: pri príliš rýchlom kliknutí sa tlačidlo občas zmení */
+    if(Date.now()-t0<2500&&Math.random()<0.5){
+      $("rw").innerHTML='<p><b>🙃 Hop! Nie tak rýchlo.</b> Prečítal si si, čo sa stalo?</p><button class="go" id="rewind2">✅ Áno, čítal som a chápem</button>';
+      $("rewind2").onclick=back;return;
+    }
+    back();
+  };
+}
+
+function renderDecision(st){
+  var box, btns=st.opts.map(function(o,i){return '<button class="'+(o.cls||"")+'" data-o="'+i+'">'+esc(T(o.label))+'</button>';}).join("");
+  if(st.place==="chrome"){
+    view.classList.add("busy");
+    box=document.createElement("div");box.className="perm";
+    box.innerHTML='<div>'+(st.head?'<b>'+esc(st.head)+'</b>':'<b>'+esc(st.origin)+'</b> chce:')+'</div><div class="perm-w">'+esc(st.want)+'</div><div class="perm-b">'+btns+'</div>';
+    $("browser").appendChild(box);
+  }else{
+    box=document.createElement("div");box.className="ov";
+    box.innerHTML='<div class="ov-box '+(st.box||"")+'">'+T(st.html)+btns+'</div>';
+    view.scrollTop=0;view.insertBefore(box,view.firstChild);
+  }
+  box.addEventListener("click",function(e){
+    var b=e.target.closest("[data-o]");if(!b){return;}
+    var o=st.opts[+b.getAttribute("data-o")];
+    if(o.info){toast("ℹ "+o.info,true);return;}
+    if(o.good){good(o.note);}else{bad(st,o,+b.getAttribute("data-o"));}
+  });
+}
+
+/* kliknutia vo falošnej stránke a na šípku Späť */
+$("browser").addEventListener("click",function(e){
+  closeCtx();
+  if(!cur){return;}
+  var st=cur.m.steps[cur.i];if(!st||(st.type!=="click"&&st.type!=="save")){return;}
+  if(st.trap&&e.target.closest(st.trap)){return bad(st,null,"trap");}
+  if(st.type==="click"&&e.target.closest(st.target)){
+    if(st.after){st.after(e.target);}
+    good(st.ok);
+  }
+});
+/* pravý klik: vlastné menu len na obrázku vo falošnej stránke */
+view.addEventListener("contextmenu",function(e){
+  if(!cur){return;}
+  var st=cur.m.steps[cur.i];
+  if(!st||st.type!=="save"||!e.target.closest(st.target)){return;}
+  e.preventDefault();closeCtx();
+  var r=$("browser").getBoundingClientRect(), m=document.createElement("div");
+  m.className="ctx";
+  m.style.left=Math.min(e.clientX-r.left,r.width-240)+"px";m.style.top=Math.min(e.clientY-r.top,r.height-120)+"px";
+  m.innerHTML='<button data-c="open">Otvoriť obrázok na novej karte</button><button data-c="save">Uložiť obrázok ako…</button><button data-c="copy">Kopírovať obrázok</button>';
+  m.addEventListener("click",function(ev){
+    var c=ev.target.getAttribute("data-c");closeCtx();
+    if(c==="save"){saveDialog(st);}else if(c){toast("ℹ To teraz nepotrebujeme. Skús „Uložiť obrázok ako…“.",true);}
+  });
+  $("browser").appendChild(m);
+});
+function closeCtx(){var c=$("browser").querySelector(".ctx");if(c){c.remove();}}
+function saveDialog(st){
+  var d=document.createElement("div");d.className="dlg";
+  d.innerHTML='<b>Uložiť ako</b><div class="fn">📄 '+esc(st.file)+'</div><div>Priečinok: 📁 Projekt líška</div>'+
+    '<div class="perm-b" style="margin-top:12px"><button data-d="no">Zrušiť</button><button data-d="yes">Uložiť</button></div>';
+  d.addEventListener("click",function(e){
+    var a=e.target.getAttribute("data-d");if(!a){return;}
+    d.remove();if(a==="yes"){good(st.ok);}
+  });
+  $("browser").appendChild(d);
+}
+
+function finish(){
+  stopBulb();
+  var m=cur.m, stars=cur.mistakes===0?3:(cur.mistakes===1?2:1);
+  if(stars>(S.stars[m.id]||0)){S.stars[m.id]=stars;}
+  S.badges.prva=true;
+  if(cur.mistakes===0){S.badges.cista=true;}
+  if(cur.asked){S.badges.otazka=true;}
+  save();
+  $("modalBox").innerHTML='<h2>Misia splnená!</h2><div class="bigstars">'+"★★★".slice(0,stars)+"☆☆☆".slice(0,3-stars)+'</div>'+
+    '<p>'+(cur.mistakes===0?"Všetko si rozhodol správne na prvý raz.":"Čas si vracal "+cur.mistakes+"×. Nabudúce to pôjde lepšie, už vieš, na čo si dať pozor.")+'</p>'+
+    (m.outro?'<p>'+esc(m.outro)+'</p>':'')+
+    '<p><b>Zapamätaj si:</b> každé „Povoliť“ a „OK“ je rozhodnutie. Keď nevieš, spýtaj sa dospelého.</p>'+
+    '<button class="go" id="toHome">Späť na misie</button>';
+  $("modal").classList.add("on");
+  $("toHome").onclick=function(){$("modal").classList.remove("on");goHome();};
+}
+function goHome(){if(cur&&cur.timer){clearInterval(cur.timer);}cur=null;stopBulb();clearUi();$("toast").style.display="none";renderHome();show("home");}
+
+/* ---------- animácie následkov (inline SVG) ---------- */
+function person(x,fill,label){
+  return '<g transform="translate('+x+',0)"><circle cx="0" cy="62" r="15" fill="'+fill+'"/><path d="M-22 128 Q0 72 22 128Z" fill="'+fill+'"/>'+
+    '<text x="0" y="148" text-anchor="middle" font-size="12" fill="#555">'+label+'</text></g>';
+}
+function anim(st){
+  var s='<svg viewBox="0 0 400 160" aria-hidden="true">', i;
+  if(st.anim==="fly"){
+    s+=person(60,"#1E88A8","ty")+person(340,"#4a4a55",esc(st.who||"niekto cudzí"))+'<text x="340" y="68" text-anchor="middle" font-size="18" fill="#fff" font-weight="bold">?</text>';
+    for(i=0;i<st.labels.length;i++){
+      s+='<g transform="translate(0,'+(22+i*34)+')"><g class="fly" style="animation-delay:'+(i*0.7)+'s"><rect x="62" y="0" width="112" height="24" rx="12" fill="#FFE9C9" stroke="#E8842B"/>'+
+         '<text x="118" y="16" text-anchor="middle" font-size="11.5" fill="#2E2E38">'+esc(T(st.labels[i]))+'</text></g></g>';
+    }
+  }else if(st.anim==="popups"){
+    s+='<rect x="90" y="14" width="220" height="132" rx="10" fill="#EEF2F6" stroke="#9aa"/>';
+    var w=st.words||["🔔 KÚP TERAZ!","🔔 VYHRAJ!","🔔 ZĽAVA 90 %","🔔 KLIKNI SEM","🔔 LEN DNES!","🔔 SUPER HRA"], c=["#E8842B","#D9534F","#1E88A8","#2FA36B","#B5479B","#E8842B"];
+    for(i=0;i<6;i++){
+      s+='<g class="popa" style="animation-delay:'+(i*0.35)+'s"><rect x="'+(100+(i%3)*64)+'" y="'+(26+Math.floor(i/3)*58+(i%2)*8)+'" width="78" height="40" rx="6" fill="'+c[i]+'"/>'+
+         '<text x="'+(139+(i%3)*64)+'" y="'+(50+Math.floor(i/3)*58+(i%2)*8)+'" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">'+esc(T(w[i%w.length]))+'</text></g>';
+    }
+  }else if(st.anim==="mask"){
+    s+=person(200,"#4a4a55",esc(st.who||"v skutočnosti: nevieš kto"))+'<text x="200" y="68" text-anchor="middle" font-size="18" fill="#fff" font-weight="bold">?</text>'+
+       '<g class="lift"><circle cx="200" cy="62" r="24" fill="#FFD54F" stroke="#E8842B" stroke-width="2"/><circle cx="192" cy="57" r="3" fill="#2E2E38"/><circle cx="208" cy="57" r="3" fill="#2E2E38"/>'+
+       '<path d="M190 68 q10 10 20 0" fill="none" stroke="#2E2E38" stroke-width="2.5" stroke-linecap="round"/>'+
+       '<rect x="150" y="92" width="100" height="22" rx="11" fill="#FFE9C9" stroke="#E8842B"/><text x="200" y="107" text-anchor="middle" font-size="11.5" fill="#2E2E38">'+esc(st.labels?st.labels[0]:"Matej, 11 rokov")+'</text></g>';
+  }else{
+    s+='<rect width="400" height="160" fill="#D7ECF5"/><g class="bob"><line x1="270" y1="0" x2="270" y2="70" stroke="#555" stroke-width="2"/>'+
+       '<path d="M270 70 q0 22 -14 16" fill="none" stroke="#555" stroke-width="3"/>'+
+       '<rect x="226" y="78" width="88" height="26" rx="8" fill="#19a34a"/><text x="270" y="95" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">VÝHRA! KLIKNI</text></g>'+
+       '<g class="swim"><path d="M40 100 q30 -24 60 0 q-30 24 -60 0Z" fill="#E8842B"/><path d="M40 100 l-18 -12 v24Z" fill="#E8842B"/><circle cx="86" cy="96" r="3" fill="#2E2E38"/></g>'+
+       '<text x="200" y="150" text-anchor="middle" font-size="12" fill="#555">Návnada vyzerá lákavo, ale je na háčiku.</text>';
+  }
+  return s+'</svg>';
+}
+
+/* ---------- bonusová hra Lovec pascí ---------- */
+var HUNT=[
+  ["Kvíz o zvieratách chce tvoju kameru.",1,"Kvíz kameru nepotrebuje."],
+  ["Mapa chce tvoju polohu, aby ti ukázala cestu.",0,"Tu poloha dáva zmysel."],
+  ["Súbor: pesnicka.mp3.exe",1,"Koniec .exe znamená program, nie pesničku."],
+  ["Súbor referat.docx od pani učiteľky v školskom tíme.",0,"Poznáš odosielateľa aj miesto."],
+  ["„Si 1 000 000. návštevník! Vyhral si tablet!“",1,"Takéto výhry chcú len tvoje údaje."],
+  ["Adresa skola-lipowa.example (tvoja škola je skola-lipova).",1,"Jedno písmeno je inak. Falošná stránka."],
+  ["Heslo: Modry-Slon-Skace-48",0,"Dlhé heslo z viacerých slov je dobré."],
+  ["Heslo: 123456",1,"Toto heslo uhádne každý."],
+  ["Kamarát súrne chce tvoje heslo do hry.",1,"Heslo nedávame nikomu, ani kamarátom."],
+  ["Videohovor s babkou chce mikrofón.",0,"Bez mikrofónu by ťa nepočula."],
+  ["„VÍRUS NÁJDENÝ! Klikni na Vyčistiť!“",1,"Stránka nevidí do tvojho počítača."],
+  ["Obrázok si uložíš pravým klikom priamo naň.",0,"Tak sa to robí správne."],
+  ["Neznámy „kamoš tvojho kamoša“ si ťa chce pridať.",1,"Pridávame si len ľudí, ktorých poznáme naživo."],
+  ["Tajomná truhlica za 1,99 €.",1,"Platíš a nevieš za čo."],
+  ["Povieš rodičom, že ti niekto píše škaredé správy.",0,"Povedať to dospelému je vždy správne."],
+  ["Diamanty zadarmo, stačí zadať heslo z hry.",1,"Nič nie je zadarmo. Chcú tvoj účet."],
+  ["Zablokuješ upozornenia stránke s počasím.",0,"Upozornenia od nej nepotrebuješ."],
+  ["Uložíš si heslo v počítači v školskej učebni.",1,"Po tebe si tam sadne niekto iný."],
+  ["Projekt zdieľaš iba so spolužiačkou, s ktorou ho robíš.",0,"Len s tým, kto to potrebuje."],
+  ["AI robot chce tvoju adresu, aby ti „lepšie pomohol“.",1,"Robotovi píšeme otázky, nie údaje o sebe."],
+  ["Odpoveď od AI si overíš v učebnici.",0,"AI sa vie mýliť, overiť je správne."],
+  ["„Máš sériu 12 dní! Príď dnes, inak ju stratíš!“",1,"Séria je trik, aby si sa vracal."],
+  ["Škaredú správu odfotíš a ukážeš dospelému.",0,"Dôkaz a dospelý: presne tak."],
+  ["E-mail: „Tvoj účet bude dnes zrušený! Klikni sem.“",1,"Strašenie a súrenie znamená podvod."],
+  ["Hra, ktorú každú chvíľu preruší reklama s odpočtom.",1,"Nehraj ju, kým sa na ňu nepozrie dospelý."]
+];
+function hunt(){
+  var pool=HUNT.slice(), deck=[], i, n=0, score=0;
+  for(i=0;i<10;i++){deck.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);}
+  $("modal").classList.add("on");
+  function card(){
+    if(n>=deck.length){
+      if(score>S.best){S.best=score;save();}
+      $("modalBox").innerHTML='<h2>Lovec pascí: '+score+' z 10</h2><p>'+(score>=9?"Skvelé! Pasce na teba neplatia.":score>=6?"Dobrá práca. Pár pascí ťa ešte prekvapilo.":"Nevadí. Skús si misie ešte raz a potom to dáš.")+'</p>'+
+        '<p>Tvoj rekord: '+S.best+' z 10</p><button class="go" id="hAgain">Hrať znova</button> <button class="go grey" id="hEnd">Koniec</button>';
+      $("hAgain").onclick=hunt;$("hEnd").onclick=function(){$("modal").classList.remove("on");renderHome();};
+      return;
+    }
+    var c=deck[n];
+    $("modalBox").innerHTML='<h2>Lovec pascí</h2><p class="calm">Karta '+(n+1)+' z 10 · Body: '+score+'</p><div class="hunt-card">'+esc(c[0])+'</div>'+
+      '<div class="hunt-btns"><button id="hOk" style="background:var(--ok)">✅ V pohode</button><button id="hTrap" style="background:var(--err)">🚩 Pasca</button></div><p id="hMsg">&nbsp;</p>';
+    function ans(t){
+      var right=(t===c[1]);if(right){score++;}
+      $("hOk").disabled=true;$("hTrap").disabled=true;
+      $("hMsg").innerHTML='<b>'+(right?"✔ Správne. ":"✖ Tentoraz nie. ")+'</b>'+esc(c[2])+' <button class="go" id="hNext">Ďalej</button>';
+      $("hNext").onclick=function(){n++;card();};
+    }
+    $("hOk").onclick=function(){ans(0);};$("hTrap").onclick=function(){ans(1);};
+  }
+  card();
+}
+
+/* ---------- ovládanie ---------- */
+$("cards").addEventListener("click",function(e){var b=e.target.closest("[data-m]");if(b&&!b.disabled){startMission(b.getAttribute("data-m"));}});
+$("btnHome").addEventListener("click",goHome);
+$("btnAsk").addEventListener("click",function(){
+  var st=cur&&cur.m.steps[cur.i];if(!st||!st.ask){return;}
+  cur.asked=true;say("Dobre, že sa pýtaš! "+st.ask);
+});
+
+$("btnInfo").addEventListener("click",function(){
+  $("modalBox").innerHTML='<div class="info"><h2>Pre rodičov a učiteľov</h2>'+
+    '<div class="draft"><b>PRACOVNÁ VERZIA (DRAFT).</b> Informácie v tomto paneli nie sú overené ani finálne a neprešli odbornou ani právnou kontrolou. Autori nenesú žiadnu zodpovednosť za ich správnosť, úplnosť ani aktuálnosť. Pred použitím si ich overte.</div>'+
+    '<p>Hra je najužitočnejšia, keď si ju dieťa zahrá s vami alebo sa o nej potom porozprávate. Všetko v nej je nakreslené, nič sa neposiela ani nepovoľuje.</p>'+
+    '<h3>Keď dieťa zažíva kyberšikanu</h3><ol>'+
+    '<li><b>Vypočuť a neobviňovať.</b> Dieťa sa často bojí, že príde o mobil. Zákaz zariadenia ako prvá reakcia ho naučí nabudúce mlčať.</li>'+
+    '<li><b>Uchovať dôkazy.</b> Snímky obrazovky s dátumom, mená účtov, odkazy. Neodpovedať, potom účet zablokovať a nahlásiť v aplikácii.</li>'+
+    '<li><b>Škola.</b> Ak sú zapojení spolužiaci, oslovte písomne triedneho učiteľa alebo riaditeľa. Škola má povinnosť podozrenie zo šikanovania riešiť.</li>'+
+    '<li><b>Polícia (158).</b> Pri vyhrážkach, vydieraní, šírení intímnych fotografií, vydávaní sa za dieťa, kontakte neznámeho dospelého, alebo keď sa útoky opakujú, sú cielené, stupňujú sa a dieťaťu vážne zhoršujú život. Najzávažnejšie prípady postihuje Trestný zákon ako nebezpečné elektronické obťažovanie (§ 360b). Pri bezprostrednom ohrození volajte 158 alebo 112.</li>'+
+    '</ol><h3>Kde hľadať pomoc</h3>'+
+    '<p>Linka detskej istoty: <b>116 111</b> (nonstop, bezplatne, anonymne). IPčko: internetová poradňa pre mladých s online chatom.</p>'+
+    '<p class="calm">Tento prehľad je orientačný a nenahrádza právnu ani psychologickú pomoc.</p>'+
+    '<button class="go" id="closeInfo">Zavrieť</button></div>';
+  $("modal").classList.add("on");
+  $("closeInfo").onclick=function(){$("modal").classList.remove("on");};
+});
+
+var verClicks=0, verT=null;
+function verText(extra){$("btnVer").textContent="Verzia "+VERSION+(extra?" · "+extra:"");}
+$("btnVer").addEventListener("click",function(){
+  if(S.dev){verText("režim pre vývojárov je zapnutý");return;}
+  verClicks++;clearTimeout(verT);verT=setTimeout(function(){verClicks=0;verText("");},2500);
+  if(verClicks>=7){verClicks=0;clearTimeout(verT);S.dev=true;save();renderHome();}
+  else if(verClicks>=4){verText("ešte "+(7-verClicks)+"×");}
+});
+
+load();renderHome();
+})();
+</script>
+</body>
+</html>
+<!-- v8.0 (2026-12-09) koniec súboru -->
