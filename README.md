@@ -1,31 +1,44 @@
-# Internetový tréner
+<div align="center">
 
-Hra o bezpečnom surfovaní pre deti okolo 10 rokov. Dieťa plní bežné úlohy
-v nakreslenom prehliadači (hľadanie, rolovanie, uloženie obrázka pravým
-klikom) a stránky ho pri tom občas skúsia nachytať. Po chybe nasleduje krátka
-animácia následku a návrat v čase.
+# 🦉 Internetový tréner
 
-## Verzie
+**Hra o bezpečnom surfovaní pre deti okolo 10 rokov: bežné úlohy v nakreslenom prehliadači, v ktorých sa stránky občas pokúsia dieťa nachytať.**
 
-| Verzia | Dátum | Zmeny |
-|--------|------------|-------|
-| v8.0 | 2026-12-09 | Vyskakovacie okná majú čistý papier bez linajok (linajky sa neprekrývajú s textom). |
-| v7.0 | 2026-12-09 | Tajné tipy do Pravopisného trénera ako odmena (Sovia reč, Ypsilonový a Íčkový špekulant). |
-| v6.0 | 2026-12-09 | Oprava prekrývania čísla verzie oznamom; misia „Hra alebo reklama?“ s hrateľnou minihrou prerušenou reklamou; odznaky „Majster internetu“ a „Zberateľ pascí“; krok typu `custom`. |
-| v5.0 | 2026-12-09 | Misie „Múdry robot“, „Hra alebo reklama?“, „Moja adresa“; žiarovka s nápoveďou; zbierka pascí s teplomerom a bonusová hra „Lovec pascí“; tlačidlo „Začať odznova“; občasná zámena tlačidla po chybe; mriežka okienok podľa počtu misií. |
-| v4.0 | 2026-12-09 | Misie „Videohovor“, „Podozrivý súbor“, „Nákupy v hre“; číslo verzie v pätičke a režim pre vývojárov; panel pre rodičov označený ako pracovná verzia; číslo verzie v názve súboru. |
-| v3.0 | 2026-12-09 | Domov ako 12 okienok otváraných postupne; misie „Dobré heslo“, „Školský účet“, „Zmazať sa nedá?“, „Keď to nie je sranda“; striedanie mien; poučenie a animácia pre každú zlú možnosť; panel pre rodičov a učiteľov. |
-| v2.0 | 2026-12-09 | Nové misie „Úlohy zo školy“ a „Nový kamarát“, klikateľná šípka Späť, animácia `mask`, vlastné texty pre `popups`, krok `click` s funkciou `after`. |
-| v1.0 | 2026-12-09 | Prvé vydanie: nakreslený prehliadač, engine misií, 2 krátke misie, zamknutá dlhá misia, hviezdičky, odznaky. |
+![Verzia](https://img.shields.io/badge/verzia-v8.0-2EA44F)
+![Misie](https://img.shields.io/badge/misie-14-5391FE)
+![HTML](https://img.shields.io/badge/HTML-jeden%20s%C3%BAbor-E34F26?logo=html5&logoColor=white)
+![Sieť](https://img.shields.io/badge/sie%C5%A5-%C5%BEiadna-brightgreen)
+![CSP](https://img.shields.io/badge/CSP-default--src%20%27none%27-brightgreen)
+![Jazyk](https://img.shields.io/badge/jazyk-sloven%C4%8Dina-blue)
+![Licencia](https://img.shields.io/badge/licencia-MIT-blue)
 
-## Spustenie
+</div>
+
+Dieťa plní bežné úlohy (hľadanie, rolovanie, uloženie obrázka pravým klikom) a pri tom rozhoduje o povoleniach, odkazoch a správach. Po chybe nasleduje krátka animácia následku a návrat v čase, bez trestu.
+
+---
+
+## 📁 Súbory
+
+| Súbor | Účel |
+|---|---|
+| `internetovy-trener-v8.html` | Hra, jeden súbor, verzia 8.0 |
+| [`docs/ROZHODNUTIA.md`](docs/ROZHODNUTIA.md) | Rozhodnutia o návrhu, ich dôvody a stav overenia tvrdení |
+| [`docs/BACKLOG.md`](docs/BACKLOG.md) | Otvorené úlohy a nápady |
+| [`docs/VYDANIE.md`](docs/VYDANIE.md) | Odkazy na vydanie so značkou, pull requesty a nastavenia repozitára |
+| `tests/playthrough.py` v1.0 | Automatický prechod všetkými misiami (Playwright) |
+| `tests/hygiena.py` v1.0 | Kontrola hygieny súborov a commitov pred zverejnením |
+| [`tests/README.md`](tests/README.md) | Požiadavky a spustenie testov |
+| `CLAUDE.md` | Pravidlá projektu pre prácu v Claude Code |
+
+## 🚀 Spustenie
 
 Otvoriť `internetovy-trener-v8.html` v prehliadači na počítači (dvojklik).
 Jeden súbor, bez inštalácie, bez internetu. Názov súboru nesie číslo verzie
 (`-vX`). Určené pre počítač s myšou
 (pravý klik; na Macu aj Ctrl + klik).
 
-## Bezpečnostný návrh
+## 🔒 Bezpečnostný návrh
 
 - Hra nepoužíva žiadne skutočné API prehliadača pre polohu, mikrofón, kameru,
   súbory, notifikácie ani sieť. Všetky výzvy sú nakreslené prvky stránky.
@@ -39,7 +52,7 @@ Jeden súbor, bez inštalácie, bez internetu. Názov súboru nesie číslo verz
 - Falošné adresy používajú rezervovanú doménu `.example`.
 - Názvy prehliadačov sa striedajú ako text s farebnou bodkou, bez ich log.
 
-## Misie
+## 🎯 Misie
 
 | Misia | Bežná úloha | Skryté rozhodnutia |
 |-------|-------------|--------------------|
@@ -69,7 +82,9 @@ Mená spolužiakov sa pri každom spustení misie vyberajú náhodne zo zoznamov
 
 Misia o kyberšikane končí odkazom na Linku detskej istoty (116 111).
 
-## Nápoveď, zbierka pascí a opakovanie
+Chat je vymyslená aplikácia „Správy“; odpovede sa vyberajú z tlačidiel, nič sa nepíše.
+
+## 💡 Nápoveď, zbierka pascí a opakovanie
 
 - **Žiarovka** vedľa zadania sa 20 sekúnd nabíja, potom bliká a po kliknutí
   ukáže nápoveď (pole `hint`, inak `ask`). Po chybe je pripravená za 3 sekundy.
@@ -88,7 +103,7 @@ Misia o kyberšikane končí odkazom na Linku detskej istoty (116 111).
 - **Okno po chybe:** pri kliknutí na „Vrátiť čas“ skôr než po 2,5 sekunde sa
   tlačidlo v polovici prípadov zmení na „Áno, čítal som a chápem“.
 
-## Prepojenie s Pravopisným trénerom
+## 🔗 Prepojenie s Pravopisným trénerom
 
 Domovská obrazovka obsahuje tri tajné tipy na skryté trofeje Pravopisného
 trénera. **Pozor, spoiler pre deti:**
@@ -104,7 +119,7 @@ tréner nezisťuje, či dieťa trofej naozaj získalo. Tipy vychádzajú zo
 správania Pravopisného trénera v4.0 až v6.0; pri zmene jeho trofejí treba
 texty v poli `TIPS` upraviť. V režime pre vývojárov sú všetky tipy viditeľné.
 
-## Panel „Pre rodičov a učiteľov“: pracovná verzia
+## 👪 Panel „Pre rodičov a učiteľov“: pracovná verzia
 
 Panel na domovskej obrazovke (postup vypočuť, uchovať dôkazy, škola, polícia)
 je **draft**. Informácie v ňom nie sú overené ani finálne, neprešli odbornou
@@ -112,16 +127,14 @@ ani právnou kontrolou a autori nenesú žiadnu zodpovednosť za ich správnosť
 úplnosť ani aktuálnosť. Rovnaké upozornenie je priamo v paneli aj pri odkaze
 naň.
 
-## Režim pre vývojárov
+## 🛠️ Režim pre vývojárov
 
 V pätičke domovskej obrazovky je číslo verzie. Sedem rýchlych kliknutí naň
 (od štvrtého sa pri čísle zobrazuje odpočet) zapne režim pre vývojárov: všetky okienka sú odomknuté v ľubovoľnom poradí
 a pribudnú tlačidlá „Vymazať postup“ a „Vypnúť režim“. Režim je určený pre
 rodičov, učiteľov a testovanie.
 
-Chat je vymyslená aplikácia „Správy“; odpovede sa vyberajú z tlačidiel, nič sa nepíše.
-
-## Pridanie novej misie
+## ➕ Pridanie novej misie
 
 Misie sú dáta v poli `MISSIONS`, stránky v objekte `PAGES`. Typy krokov:
 
@@ -146,8 +159,44 @@ a skutočnú postavu z `who`. Krok `click` môže mať
 funkciu `after`, ktorá po správnom kliku upraví stránku. Šípka Späť
 v nakreslenom prehliadači má selektor `[data-k=back]`.
 
-## Vydanie a správa repozitára
+## 🧪 Testy
 
-Odkazy na vytvorenie vydania so značkou, na pull requesty a na nastavenia
-repozitára sú v `docs/VYDANIE.md`. Kontrola hygieny pred commitom je
-opísaná v `tests/README.md`.
+- `python3 tests/playthrough.py` prejde všetkých 14 misií z `file://` a zlyhá pri chybe skriptu alebo pri sieťovej požiadavke stránky. Vyžaduje balík Playwright a Chromium.
+- `python3 tests/hygiena.py` skontroluje súbory a commity; nič neinštaluje.
+
+Podrobnosti sú v [`tests/README.md`](tests/README.md).
+
+## ⚠️ Známe obmedzenia
+
+- Panel „Pre rodičov a učiteľov“ je draft bez odbornej a právnej kontroly.
+- Hra je testovaná v Chrome. Safari, Firefox, Edge a Brave vrátane ukladania postupu testované nie sú.
+- Určené pre počítač s myšou; verzia pre tablet a mobil neexistuje.
+- Veľká misia (posledné okienko) sa pripravuje.
+- Tipy do Pravopisného trénera vychádzajú z jeho verzií 4 až 6 a proti aktuálnej verzii overené nie sú.
+
+## 🧹 Hygiena
+
+Repozitár neobsahuje osobné údaje, heslá, tokeny, adresy ani iné identifikátory. Mená v hre sú vymyslené, domény používajú rezervovanú koncovku `.example` a heslá v hre sú ukážkové. Pred každým commitom a pull requestom sa spúšťa `tests/hygiena.py`; pravidlá sú v `CLAUDE.md`.
+
+## 🚢 Vydanie
+
+Odkazy na vytvorenie vydania so značkou, na pull requesty a na nastavenia repozitára sú v [`docs/VYDANIE.md`](docs/VYDANIE.md).
+
+## 🏷️ Verzia
+
+Hra v8.0, `tests/playthrough.py` v1.0, `tests/hygiena.py` v1.0, README v2, 2026-12-10. História verzií skriptov je na začiatku každého súboru s kódom. README v2 prevzalo spoločný formát repozitárov (hlavička s odznakmi, sekcie Súbory, Hygiena, Verzia, Licencia).
+
+| Verzia | Dátum | Zmeny |
+|--------|------------|-------|
+| v8.0 | 2026-12-09 | Vyskakovacie okná majú čistý papier bez linajok (linajky sa neprekrývajú s textom). |
+| v7.0 | 2026-12-09 | Tajné tipy do Pravopisného trénera ako odmena (Sovia reč, Ypsilonový a Íčkový špekulant). |
+| v6.0 | 2026-12-09 | Oprava prekrývania čísla verzie oznamom; misia „Hra alebo reklama?“ s hrateľnou minihrou prerušenou reklamou; odznaky „Majster internetu“ a „Zberateľ pascí“; krok typu `custom`. |
+| v5.0 | 2026-12-09 | Misie „Múdry robot“, „Hra alebo reklama?“, „Moja adresa“; žiarovka s nápoveďou; zbierka pascí s teplomerom a bonusová hra „Lovec pascí“; tlačidlo „Začať odznova“; občasná zámena tlačidla po chybe; mriežka okienok podľa počtu misií. |
+| v4.0 | 2026-12-09 | Misie „Videohovor“, „Podozrivý súbor“, „Nákupy v hre“; číslo verzie v pätičke a režim pre vývojárov; panel pre rodičov označený ako pracovná verzia; číslo verzie v názve súboru. |
+| v3.0 | 2026-12-09 | Domov ako 12 okienok otváraných postupne; misie „Dobré heslo“, „Školský účet“, „Zmazať sa nedá?“, „Keď to nie je sranda“; striedanie mien; poučenie a animácia pre každú zlú možnosť; panel pre rodičov a učiteľov. |
+| v2.0 | 2026-12-09 | Nové misie „Úlohy zo školy“ a „Nový kamarát“, klikateľná šípka Späť, animácia `mask`, vlastné texty pre `popups`, krok `click` s funkciou `after`. |
+| v1.0 | 2026-12-09 | Prvé vydanie: nakreslený prehliadač, engine misií, 2 krátke misie, zamknutá dlhá misia, hviezdičky, odznaky. |
+
+## 📄 Licencia
+
+MIT, pozri [`LICENSE`](LICENSE).

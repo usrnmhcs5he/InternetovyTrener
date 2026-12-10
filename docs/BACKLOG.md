@@ -11,7 +11,6 @@
 - **Overiť tipy do Pravopisného trénera** proti jeho aktuálnej verzii;
   zvážiť prepis tipov na hádanky.
 - **Test v Safari, Firefoxe, Edge, Brave** vrátane ukladania postupu.
-- **Licencia repozitára.**
 
 ## Obsah
 

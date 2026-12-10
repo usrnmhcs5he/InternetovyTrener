@@ -14,7 +14,8 @@ značku web nemá.
    [Nové vydanie v8.0](https://github.com/usrnmhcs5he/InternetovyTrener/releases/new?tag=v8.0&title=Internetov%C3%BD%20tr%C3%A9ner%20v8.0)
 3. Skontrolovať, že pri značke `v8.0` je cieľ `main` a že značka je označená
    ako nová (vytvorí sa pri zverejnení).
-4. Do popisu skopírovať riadok verzie z tabuľky v `README.md`.
+4. Do popisu skopírovať riadok verzie z tabuľky v sekcii Verzia v
+   `README.md`.
 5. Do poľa s prílohami pretiahnuť súbor `internetovy-trener-v8.html`
    (dôvod: návštevník si stiahne jeden súbor bez celého repozitára).
 6. Potvrdiť tlačidlom Publish release.

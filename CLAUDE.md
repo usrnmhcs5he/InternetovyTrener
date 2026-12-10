@@ -35,8 +35,15 @@ Podrobnosti: `README.md`, `docs/ROZHODNUTIA.md`, `docs/BACKLOG.md`,
 - **Názov súboru hry** nesie verziu: `internetovy-trener-vX.html`. Pri novej
   verzii súbor premenovať cez `git mv` (história ostane). V tom istom commite
   upraviť číslo verzie v odkaze a v krokoch v `docs/VYDANIE.md`.
-- **README sa dodáva vždy spolu so zmenou kódu** (tabuľka verzií, tabuľka
-  misií, názov súboru).
+- **README sa dodáva vždy spolu so zmenou kódu** (odznak verzie a počtu
+  misií, tabuľka súborov, tabuľka misií, sekcia Verzia s tabuľkou verzií,
+  názov súboru). README má vlastné číslo verzie v sekcii Verzia, pri každej
+  úprave sa zvyšuje o 1.
+- **Formát README je spoločný pre všetky repozitáre vlastníka:** vycentrovaná
+  hlavička (názov s emoji, tučný jednovetný popis, odznaky shields.io),
+  krátky úvod, oddeľovač, sekcie s emoji v nadpise. Povinné sekcie: Súbory,
+  Spustenie, Známe obmedzenia, Hygiena, Verzia, Licencia. Štruktúru
+  zachovať pri každej úprave.
 - **Nikdy nepoužívať dlhú pomlčku** (znak U+2014) v kóde, textoch hry ani
   dokumentácii. Kontrola: `grep -c -P "\x{2014}" súbor` musí vrátiť 0.
 - **Jazyk:** texty hry a dokumentácia po slovensky s diakritikou. Texty pre
@@ -90,6 +97,11 @@ inštalácie). `python3 tests/playthrough.py` prejde všetkých 14 misií z `fil
 pri chybe skriptu alebo sieťovej požiadavke stránky. Po každej zmene hry
 test spustiť a pri novej misii ho doplniť. Viac v `tests/README.md`.
 
+## Licencia
+
+MIT (`LICENSE`). Cudzí kód, grafika ani texty sa nepreberajú bez
+kompatibilnej licencie.
+
 ## Otvorené body, na ktoré nezabudnúť
 
 - Panel "Pre rodičov a učiteľov" je draft bez odbornej a právnej kontroly;
@@ -97,4 +109,3 @@ test spustiť a pri novej misii ho doplniť. Viac v `tests/README.md`.
 - Tipy do Pravopisného trénera vychádzajú z jeho verzií 4 až 6; overiť proti
   aktuálnej verzii.
 - Veľká misia (posledné okienko) neexistuje.
-- Licencia repozitára nie je určená.
